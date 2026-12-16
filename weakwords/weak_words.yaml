@@ -3,280 +3,1404 @@
 # -----------------------------------------------------------------------------
 # Beschreibung:
 # Diese Datei enthält die Definition von schwachen Begriffen ("Weak-Words")
-# sowohl in deutscher als auch in englischer Sprache. Sie dient dazu, 
+# sowohl in deutscher als auch in englischer Sprache. Sie dient dazu,
 # Begriffe zu identifizieren, die in Dokumenten vage oder unpräzise sind.
 # -----------------------------------------------------------------------------
 # Änderungshistorie:
 # -----------------------------------------------------------------------------
-# Version  Datum         Autor                    Änderungen
+# Version  Datum         Änderungen
 # -----------------------------------------------------------------------------
-# 1.1      01.02.2025    CHOE                      Erweiterung der Begriffe
-# 1.0      13.01.2025    CHOE                      Initiale Erstellung
+# 2.0      16.12.2026    Kategorien überarbeitet, Begriffe ergänzt, Varianten
+# 1.1      01.02.2025    Erweiterung der Begriffe
+# 1.0      13.01.2025    Initiale Erstellung
 # -----------------------------------------------------------------------------
+# Aufbau:
+#   <sprache>:
+#     <Kategorie>:
+#       <Begriff>: "Kommentar"
+#       <Begriff>: {comment: "Kommentar", variants: [<weitere Schreibweise>, ...]}
+#
 # Hinweise:
-# - Kommentare können durch das Präfix '#' hinzugefügt werden.
-# - Änderungen an dieser Datei sollten in der Änderungshistorie dokumentiert werden.
+# - Begriffe werden als ganze Wörter und ohne Beachtung der Groß-/Kleinschreibung
+#   gesucht. Flektierte Formen und Abkürzungen gehören in "variants"; sie werden
+#   unter dem Begriff gezählt.
+# - Jede Schreibweise darf je Sprache nur einmal vorkommen (wird per Test geprüft).
+# - Kommentare dürfen nur Zeichen aus Latin-1 enthalten, damit sie in der
+#   PDF-Zusammenfassung darstellbar sind.
 # - Die YAML-Syntax muss korrekt sein, um Parsing-Fehler zu vermeiden!
 # -----------------------------------------------------------------------------
 
 deutsch:
-  Mehrdeutigkeit in Timing oder Menge:
-    Oft: "Wie oft genau?"
+  Unbestimmte Zeit- und Häufigkeitsangaben:
+    Oft:
+      comment: "Wie oft genau?"
+      variants: ["Öfter", "Oftmals"]
     Manchmal: "Wann genau? In welchen Fällen?"
-    Häufig: "Wie oft ist 'häufig'?"
-    Gelegentlich: "Unklar, wie oft oder wann."
+    Häufig:
+      comment: "Wie oft ist 'häufig'?"
+      variants: ["Häufige", "Häufiger", "Häufigen", "Häufigem", "Häufiges"]
+    Gelegentlich:
+      comment: "Unklar, wie oft oder wann."
+      variants: ["Gelegentliche", "Gelegentlicher", "Gelegentlichen", "Gelegentlichem", "Gelegentliches"]
     Selten: "Was bedeutet 'selten'? Wie häufig ist das?"
-    Normalerweise: "Was ist die Regel? Was ist die Ausnahme?"
-    Bald: "Wie bald? Eine genaue Zeitangabe fehlt."
-    In der Zukunft: "Keine konkrete Zeitangabe."
+    Meistens:
+      comment: "In welchen Fällen nicht?"
+      variants: ["Meist"]
+    Regelmäßig:
+      comment: "In welchem Intervall genau?"
+      variants: ["Regelmäßige", "Regelmäßiger", "Regelmäßigen", "Regelmäßigem", "Regelmäßiges"]
+    Periodisch:
+      comment: "Mit welcher Periode?"
+      variants: ["Periodische", "Periodischer", "Periodischen", "Periodischem", "Periodisches"]
+    Bald:
+      comment: "Wie bald? Eine genaue Zeitangabe fehlt."
+      variants: ["Demnächst", "In Kürze"]
+    Später: "Wann genau? Ein Termin oder Auslöser fehlt."
+    In der Zukunft:
+      comment: "Keine konkrete Zeitangabe."
+      variants: ["In Zukunft", "Zukünftig", "Künftig"]
     In naher Zukunft: "Unklare Zeitspanne."
-    Schließlich: "Wann genau?"
-    
+    Schließlich:
+      comment: "Wann genau?"
+      variants: ["Letztendlich", "Irgendwann"]
+    Zeitnah:
+      comment: "Innerhalb welcher Frist?"
+      variants: ["Zeitnahe", "Zeitnaher", "Zeitnahen", "Zeitnahem", "Zeitnahes"]
+    Rechtzeitig:
+      comment: "Bis wann genau? Bezogen auf welches Ereignis?"
+      variants: ["Rechtzeitige", "Rechtzeitiger", "Rechtzeitigen", "Rechtzeitigem", "Rechtzeitiges"]
+    Sofort:
+      comment: "Innerhalb welcher Zeitspanne? 'Sofort' ist nicht messbar."
+      variants: ["Umgehend", "Unverzüglich", "Unmittelbar", "Augenblicklich"]
+    So bald wie möglich:
+      comment: "Wer entscheidet, was möglich ist? Eine Frist fehlt."
+      variants: ["Sobald wie möglich", "So schnell wie möglich", "Schnellstmöglich", "Baldmöglichst", "Frühestmöglich"]
+    Kurzfristig:
+      comment: "Welcher Zeitraum ist gemeint?"
+      variants: ["Kurzfristige", "Kurzfristiger", "Kurzfristigen", "Kurzfristigem", "Kurzfristiges"]
+    Mittelfristig:
+      comment: "Welcher Zeitraum ist gemeint?"
+      variants: ["Mittelfristige", "Mittelfristiger", "Mittelfristigen", "Mittelfristigem", "Mittelfristiges"]
+    Langfristig:
+      comment: "Welcher Zeitraum ist gemeint?"
+      variants: ["Langfristige", "Langfristiger", "Langfristigen", "Langfristigem", "Langfristiges"]
+    Zu gegebener Zeit: "Wann ist das? Wer legt den Zeitpunkt fest?"
+    Echtzeit:
+      comment: "Welche maximale Verzögerung ist zulässig?"
+      variants: ["In Echtzeit", "Echtzeitfähig", "Nahezu in Echtzeit"]
+
   Ungefähre Angaben:
-    Ungefähr: "Unpräzise Mengen- oder Zeitangabe – der exakte Wert fehlt."
-    Circa: "Ein Näherungswert, der genauer spezifiziert werden sollte."
+    Ungefähr: "Unpräzise Mengen- oder Zeitangabe - der exakte Wert fehlt."
+    Circa:
+      comment: "Ein Näherungswert, der genauer spezifiziert werden sollte."
+      variants: ["ca.", "Zirka"]
     Etwa: "Vage Angabe, die Präzision vermissen lässt."
-    
-  Unklarheit in der Fähigkeit:
-    Unterstützt: "Was genau wird unterstützt? In welchem Umfang?"
-    Verarbeitet: "Auf welche Weise wird etwas 'verarbeitet'?"
-    Bearbeitet: "Unklar, wie der Prozess aussieht oder was genau bearbeitet wird."
-    Verwaltet: "Wie wird etwas 'verwalten'? Was bedeutet das konkret?"
-    Beschäftigt sich mit: "Keine genaue Beschreibung des Verhaltens oder der Methode."
-    Optimiert: "Welche spezifischen Maßnahmen werden zur Optimierung ergriffen?"
-    Hilft bei: "Wie wird Unterstützung bereitgestellt? In welchem Umfang?"
-    Assistent: "Welche spezifischen Aspekte werden unterstützt?"
-    
-  Unsicherheit bei Anforderungen oder Verhalten:
-    Könnte: "Keine Klarheit, ob etwas tatsächlich passiert oder nur möglich ist."
+    Rund: "Näherungswert - welche Toleranz ist zulässig?"
+    Annähernd:
+      comment: "Wie nah am Zielwert? Eine Toleranz fehlt."
+      variants: ["Näherungsweise"]
+    Nahezu:
+      comment: "Wie groß darf die Abweichung sein?"
+      variants: ["Fast", "Beinahe", "Knapp"]
+    Bis zu: "Nur eine Obergrenze - welcher Wert wird mindestens erreicht?"
+    Schätzungsweise:
+      comment: "Worauf beruht die Schätzung? Wie genau ist sie?"
+      variants: ["Grob", "Grob geschätzt"]
+    In der Größenordnung:
+      comment: "Welcher Wertebereich ist konkret gemeint?"
+      variants: ["Größenordnungsmäßig"]
+
+  Unklare Funktionsbeschreibung:
+    Unterstützt:
+      comment: "Was genau wird unterstützt? In welchem Umfang?"
+      variants: ["Unterstützen", "Unterstützung"]
+    Verarbeitet:
+      comment: "Auf welche Weise wird etwas 'verarbeitet'?"
+      variants: ["Verarbeiten"]
+    Bearbeitet:
+      comment: "Unklar, wie der Prozess aussieht oder was genau bearbeitet wird."
+      variants: ["Bearbeiten"]
+    Behandelt:
+      comment: "Wie wird der Fall konkret behandelt? Mit welchem Ergebnis?"
+      variants: ["Behandeln", "Handhabt", "Handhaben"]
+    Verwaltet:
+      comment: "Wie wird etwas 'verwaltet'? Was bedeutet das konkret?"
+      variants: ["Verwalten"]
+    Beschäftigt sich mit:
+      comment: "Keine genaue Beschreibung des Verhaltens oder der Methode."
+      variants: ["Kümmert sich um", "Befasst sich mit"]
+    Optimiert:
+      comment: "Welche spezifischen Maßnahmen werden zur Optimierung ergriffen?"
+      variants: ["Optimieren", "Optimierung"]
+    Hilft bei:
+      comment: "Wie wird Hilfe bereitgestellt? In welchem Umfang?"
+      variants: ["Helfen bei"]
+    Assistiert:
+      comment: "Welche spezifischen Aspekte werden unterstützt?"
+      variants: ["Assistieren"]
+    Ermöglicht:
+      comment: "Wodurch wird es ermöglicht? Was muss das System konkret leisten?"
+      variants: ["Ermöglichen", "Erlaubt", "Erlauben"]
+    Berücksichtigt:
+      comment: "Wie wirkt sich die Berücksichtigung konkret aus?"
+      variants: ["Berücksichtigen", "Beachtet", "Beachten"]
+    Sicherstellen:
+      comment: "Unklar, wie die Sicherstellung erfolgt oder ob es tatsächlich garantiert wird."
+      variants: ["Stellt sicher", "Sichergestellt", "Sicherzustellen"]
+    Gewährleisten:
+      comment: "Durch welche Maßnahme wird das gewährleistet? Wie wird es nachgewiesen?"
+      variants: ["Gewährleistet", "Garantiert", "Garantieren"]
+
+  Unverbindliche Modalverben und Wahrscheinlichkeiten:
+    Könnte:
+      comment: "Keine Klarheit, ob etwas tatsächlich passiert oder nur möglich ist."
+      variants: ["Könnten"]
+    Kann:
+      comment: "Beschreibt, was möglich ist, aber nicht, was tatsächlich passieren wird."
+      variants: ["Können"]
+    Sollte:
+      comment: "Impliziert, dass etwas nicht zwingend erforderlich ist. Es ist nicht verbindlich."
+      variants: ["Sollten"]
+    Dürfte:
+      comment: "Vermutung statt Festlegung - gilt es oder gilt es nicht?"
+      variants: ["Dürften"]
+    Müsste:
+      comment: "Konjunktiv ohne Verbindlichkeit - ist es eine Anforderung?"
+      variants: ["Müssten"]
+    Würde:
+      comment: "Unter welcher Bedingung? Der Konjunktiv lässt die Verbindlichkeit offen."
+      variants: ["Würden"]
     Vielleicht: "Keine Klarheit, ob etwas tatsächlich passiert oder nur möglich ist."
-    Möglicherweise: "Unklare Wahrscheinlichkeit."
-    Wahrscheinlich: "Wie wahrscheinlich genau?"
-    Vermutlich: "Wie hoch ist die Wahrscheinlichkeit? Keine klare Aussage."
-    
-  Ungenauigkeit bei Aktionen:
-    Versuchen zu: "Bedeutet das, dass es nicht immer funktioniert?"
-    Erwägen: "Wird eine Aktion tatsächlich durchgeführt, oder nur in Erwägung gezogen?"
-    Sicherstellen: "Unklar, wie die Sicherstellung erfolgt oder ob es tatsächlich garantiert wird."
-    Erwarten: "Was genau wird erwartet, und wie wird dies überprüft?"
-    Sollte: "Impliziert, dass etwas nicht zwingend erforderlich ist. Es ist nicht verbindlich."
-    Kann: "Beschreibt, was möglich ist, aber nicht, was tatsächlich passieren wird."
-    
-  Mangel an Spezifität in Qualifikatoren:
-    Usw.: "Welche weiteren Elemente sind gemeint? Es bleibt vage."
-    Und/oder: "Führt zu Mehrdeutigkeit. Ist beides gemeint oder nur eines?"
-    Ähnlich wie: "Keine klare Abgrenzung oder Definition."
-    Angemessen: "Was wird als 'angemessen' betrachtet?"
-    Relevant: "Welche Relevanzkriterien werden verwendet?"
-    Ausreichend: "Was bedeutet 'ausreichend'? Wie wird das gemessen?"
-    Vernünftig: "Was genau ist eine 'angemessene' oder 'vernünftige' Erwartung?"
-    Adequat: "Was wird als 'ausreichend' angesehen?"
-    Substanziell: "Wie groß oder bedeutend ist das 'Substanzielle'?"
-    
-  Unklarer Umfang oder Definition:
-    Einige: "Wie viele? Welche genauen Elemente sind gemeint?"
-    Teilweise: "Welcher Teil genau?"
-    Mehrere: "Wie viele? Der genaue Umfang ist nicht festgelegt."
-    Viele: "Wie viele? Die Anzahl oder Menge ist nicht spezifiziert."
-    Verschiedene: "Welche spezifischen Elemente sind gemeint?"
-    Zahlreiche: "Keine genaue Angabe über die Anzahl."
-    Wenige: "Wie viele sind 'wenige'?"
-    
-  Subjektive Begriffe:
-    Effizient: "Was bedeutet 'effizient'? Es gibt keine konkrete Messung."
-    Wirksam: "Wie wird die Wirksamkeit gemessen?"
-    Schnell: "Wie schnell genau?"
-    Hochwertig: "Was bedeutet 'hohe Qualität'? Welche Metriken werden verwendet?"
-    Bestens: "Was definiert das 'Beste' in diesem Zusammenhang?"
-    Benutzerfreundlich: "Was bedeutet 'benutzerfreundlich'? Für wen?"
-    Flexibel: "Wie flexibel? Unter welchen Bedingungen?"
-    Einfach: "Was bedeutet 'einfach'? Für wen ist es einfach?"
-    Gezielt: "Was ist genau das Ziel? Wie wird es erreicht?"
+    Möglicherweise:
+      comment: "Unklare Wahrscheinlichkeit."
+      variants: ["Womöglich"]
+    Eventuell:
+      comment: "Unter welchen Umständen genau?"
+      variants: ["evtl.", "Eventuelle", "Eventuellen"]
+    Gegebenenfalls:
+      comment: "In welchem Fall genau? Wer entscheidet das?"
+      variants: ["ggf.", "ggfs."]
+    Unter Umständen:
+      comment: "Unter welchen Umständen genau?"
+      variants: ["u. U.", "u.U."]
+    Wahrscheinlich:
+      comment: "Wie wahrscheinlich genau?"
+      variants: ["Höchstwahrscheinlich"]
+    Vermutlich:
+      comment: "Wie hoch ist die Wahrscheinlichkeit? Keine klare Aussage."
+      variants: ["Voraussichtlich", "Mutmaßlich"]
+    Optional:
+      comment: "Wer entscheidet, ob es umgesetzt wird? Unter welcher Bedingung?"
+      variants: ["Optionale", "Optionaler", "Optionalen", "Optionalem", "Optionales"]
+    Wünschenswert:
+      comment: "Ist es eine Anforderung oder nur ein Wunsch? Welche Priorität?"
+      variants: ["Wäre wünschenswert", "Nice-to-have", "Nice to have"]
+
+  Fehlende Verbindlichkeit:
+    Beabsichtigt:
+      comment: "Keine feste Zusage, dass etwas tatsächlich passiert."
+      variants: ["Beabsichtigen"]
+    Plant:
+      comment: "Keine Garantie, dass der Plan tatsächlich umgesetzt wird."
+      variants: ["Geplant", "Planen"]
+    Zielt ab auf:
+      comment: "Kein klarer Hinweis darauf, dass das Ziel tatsächlich erreicht wird."
+      variants: ["Zielt darauf ab", "Zielen darauf ab"]
+    Bemüht sich:
+      comment: "Keine feste Verpflichtung, sondern nur eine Bemühung."
+      variants: ["Bemühen", "Sich bemühen", "Soll bemühen", "Bemüht"]
+    Erwartet:
+      comment: "Keine klare Anforderung, nur eine Erwartung. Wie wird sie überprüft?"
+      variants: ["Erwarten"]
+    Versuchen:
+      comment: "Bedeutet das, dass es nicht immer funktioniert?"
+      variants: ["Versucht", "Versuchen zu"]
+    Erwägen:
+      comment: "Wird eine Aktion tatsächlich durchgeführt oder nur in Erwägung gezogen?"
+      variants: ["Erwägt", "In Erwägung ziehen", "In Betracht ziehen"]
+    Anstreben:
+      comment: "Was passiert, wenn das Angestrebte nicht erreicht wird?"
+      variants: ["Strebt an", "Angestrebt", "Streben an"]
+    Angedacht: "Ist es beschlossen oder nur eine Idee?"
+    Vorgesehen: "Ist es verbindlich zugesagt? Bis wann?"
+    Nach Möglichkeit: "Wer beurteilt, was möglich ist? Keine Verpflichtung."
+    Nach bestem Wissen:
+      comment: "Keine nachprüfbare Zusage."
+      variants: ["Nach bestem Wissen und Gewissen"]
+
+  Unbestimmte Qualifikatoren und Aufzählungen:
+    Usw.:
+      comment: "Welche weiteren Elemente sind gemeint? Es bleibt vage."
+      variants: ["usf.", "Und so weiter", "etc.", "Et cetera"]
+    Und/oder:
+      comment: "Führt zu Mehrdeutigkeit. Ist beides gemeint oder nur eines?"
+      variants: ["bzw.", "Beziehungsweise"]
+    Zum Beispiel:
+      comment: "Unvollständige Aufzählung - was gilt außerdem?"
+      variants: ["z. B.", "z.B.", "Beispielsweise", "bspw."]
+    Unter anderem:
+      comment: "Was gehört noch dazu? Die Aufzählung ist nicht abschließend."
+      variants: ["u. a.", "u.a."]
+    Oder Ähnliches:
+      comment: "Was gilt als ähnlich? Die Aufzählung ist nicht abschließend."
+      variants: ["o. ä.", "o.ä.", "Oder ähnliche", "Und dergleichen", "u. dgl."]
+    Ähnlich wie:
+      comment: "Keine klare Abgrenzung oder Definition."
+      variants: ["Vergleichbar mit"]
+    Angemessen:
+      comment: "Was wird als 'angemessen' betrachtet?"
+      variants: ["Angemessene", "Angemessener", "Angemessenen", "Angemessenem", "Angemessenes"]
+    Geeignet:
+      comment: "Geeignet wofür? Nach welchen Kriterien?"
+      variants: ["Geeignete", "Geeigneter", "Geeigneten", "Geeignetem", "Geeignetes", "Passend", "Passende", "Passenden"]
+    Relevant:
+      comment: "Welche Relevanzkriterien werden verwendet?"
+      variants: ["Relevante", "Relevanter", "Relevanten", "Relevantem", "Relevantes"]
+    Ausreichend:
+      comment: "Was bedeutet 'ausreichend'? Wie wird das gemessen?"
+      variants: ["Ausreichende", "Ausreichender", "Ausreichenden", "Ausreichendem", "Ausreichendes", "Genügend", "Hinreichend"]
+    Vernünftig:
+      comment: "Was genau ist eine 'vernünftige' Erwartung?"
+      variants: ["Vernünftige", "Vernünftiger", "Vernünftigen", "Vernünftigem", "Vernünftiges"]
+    Sinnvoll:
+      comment: "Wer beurteilt, was sinnvoll ist? Nach welchen Kriterien?"
+      variants: ["Sinnvolle", "Sinnvoller", "Sinnvollen", "Sinnvollem", "Sinnvolles"]
+    Adäquat:
+      comment: "Was wird als 'adäquat' angesehen?"
+      variants: ["Adäquate", "Adäquater", "Adäquaten", "Adäquatem", "Adäquates"]
+    Substanziell:
+      comment: "Wie groß oder bedeutend ist das 'Substanzielle'?"
+      variants: ["Substantiell", "Substanzielle", "Substanzieller", "Substanziellen", "Substanziellem", "Substanzielles"]
+    Signifikant:
+      comment: "Ab welchem Wert ist etwas signifikant?"
+      variants: ["Signifikante", "Signifikanter", "Signifikanten", "Signifikantem", "Signifikantes"]
+    Üblich:
+      comment: "Üblich für wen? Nach welchem Standard?"
+      variants: ["Übliche", "Üblicher", "Üblichen", "Üblichem", "Übliches", "Gängig", "Gängige", "Gängigen"]
+    Notwendig:
+      comment: "Was genau ist notwendig? Wer legt das fest?"
+      variants: ["Notwendige", "Notwendiger", "Notwendigen", "Notwendigem", "Notwendiges", "Nötig", "Nötige", "Nötigen"]
+    Entsprechend:
+      comment: "Entsprechend wem oder was? Der Bezug fehlt."
+      variants: ["Entsprechende", "Entsprechender", "Entsprechenden", "Entsprechendem", "Entsprechendes"]
+
+  Unbestimmte Mengenangaben:
+    Einige:
+      comment: "Wie viele? Welche genauen Elemente sind gemeint?"
+      variants: ["Einigen", "Einiger"]
+    Manche:
+      comment: "Welche genau? Wie viele?"
+      variants: ["Manchen", "Mancher"]
+    Teilweise:
+      comment: "Welcher Teil genau?"
+      variants: ["Zum Teil", "Teils"]
+    Mehrere:
+      comment: "Wie viele? Der genaue Umfang ist nicht festgelegt."
+      variants: ["Mehreren", "Mehrerer"]
+    Viele:
+      comment: "Wie viele? Die Anzahl oder Menge ist nicht spezifiziert."
+      variants: ["Vielen", "Vieler"]
+    Verschiedene:
+      comment: "Welche spezifischen Elemente sind gemeint?"
+      variants: ["Verschiedenen", "Verschiedener", "Diverse", "Diversen", "Unterschiedliche", "Unterschiedlichen"]
+    Zahlreiche:
+      comment: "Keine genaue Angabe über die Anzahl."
+      variants: ["Zahlreichen", "Zahlreicher", "Etliche", "Etlichen"]
+    Vielzahl:
+      comment: "Wie viele genau?"
+      variants: ["Eine Vielzahl von", "Eine Reihe von"]
+    Wenige:
+      comment: "Wie viele sind 'wenige'?"
+      variants: ["Wenigen", "Ein paar", "Eine Handvoll"]
+    Die meisten:
+      comment: "Welcher Anteil genau? Welche nicht?"
+      variants: ["Großteil", "Mehrheit", "Mehrzahl", "Mehrheitlich"]
+    Größtenteils:
+      comment: "Welcher Anteil genau? Was ist ausgenommen?"
+      variants: ["Überwiegend", "Weitgehend", "Hauptsächlich", "Vorwiegend"]
+
+  Universalquantoren und absolute Aussagen:
+    Alle:
+      comment: "Wirklich alle, ohne Ausnahme? Ist die Menge abgegrenzt?"
+      variants: ["Allen", "Aller", "Alles", "Sämtliche", "Sämtlichen"]
+    Jeder:
+      comment: "Gilt das wirklich für jeden Fall? Welche Ausnahmen gibt es?"
+      variants: ["Jede", "Jedes", "Jeden", "Jedem", "Jegliche", "Jeglicher"]
+    Immer:
+      comment: "Wirklich ohne Ausnahme? Auch im Fehlerfall?"
+      variants: ["Stets", "Jederzeit", "Zu jeder Zeit", "Ständig"]
+    Nie:
+      comment: "Wirklich unter keinen Umständen? Wie wird das nachgewiesen?"
+      variants: ["Niemals", "Zu keiner Zeit", "Unter keinen Umständen"]
+    Kein:
+      comment: "Gilt das ausnahmslos? Wie wird es überprüft?"
+      variants: ["Keine", "Keinen", "Keiner", "Keinem", "Keinerlei"]
+    Ausnahmslos:
+      comment: "Ist eine Aussage ohne jede Ausnahme prüfbar?"
+      variants: ["Ohne Ausnahme", "Uneingeschränkt"]
+    Grundsätzlich: "Mehrdeutig: immer oder nur im Regelfall mit Ausnahmen?"
+    Vollständig:
+      comment: "Woran wird Vollständigkeit gemessen?"
+      variants: ["Vollständige", "Vollständiger", "Vollständigen", "Vollständigem", "Vollständiges", "Komplett", "Komplette", "Kompletten", "Gänzlich", "Vollumfänglich"]
+    Beliebig:
+      comment: "Wirklich ohne Grenzen? Welche Werte sind zulässig?"
+      variants: ["Beliebige", "Beliebiger", "Beliebigen", "Beliebigem", "Beliebiges"]
+    Unbegrenzt:
+      comment: "Technisch gibt es immer Grenzen - welche gelten?"
+      variants: ["Unbegrenzte", "Unbegrenzter", "Unbegrenzten", "Unbegrenztem", "Unbegrenztes", "Unbeschränkt", "Unendlich"]
+
+  Subjektive Bewertungen:
+    Effizient:
+      comment: "Was bedeutet 'effizient'? Es gibt keine konkrete Messung."
+      variants: ["Effiziente", "Effizienter", "Effizienten", "Effizientem", "Effizientes"]
+    Wirksam:
+      comment: "Wie wird die Wirksamkeit gemessen?"
+      variants: ["Wirksame", "Wirksamer", "Wirksamen", "Wirksamem", "Wirksames", "Effektiv", "Effektive", "Effektiven"]
+    Schnell:
+      comment: "Wie schnell genau?"
+      variants: ["Schnelle", "Schnellen", "Schnelles", "Zügig", "Rasch", "Flott"]
+    Langsam:
+      comment: "Wie langsam genau? Welcher Grenzwert gilt?"
+      variants: ["Langsame", "Langsamer", "Langsamen", "Langsamem", "Langsames"]
+    Hochwertig:
+      comment: "Was bedeutet 'hohe Qualität'? Welche Metriken werden verwendet?"
+      variants: ["Hochwertige", "Hochwertiger", "Hochwertigen", "Hochwertigem", "Hochwertiges"]
+    Bestens:
+      comment: "Was definiert das 'Beste' in diesem Zusammenhang?"
+      variants: ["Bestmöglich", "Bestmögliche", "Bestmöglichen", "Optimal", "Optimale", "Optimalen"]
+    Gut:
+      comment: "Woran wird 'gut' gemessen?"
+      variants: ["Gute", "Guter", "Guten", "Gutes"]
+    Flexibel:
+      comment: "Wie flexibel? Unter welchen Bedingungen?"
+      variants: ["Flexible", "Flexiblen", "Flexibler"]
+    Einfach:
+      comment: "Was bedeutet 'einfach'? Für wen ist es einfach?"
+      variants: ["Einfache", "Einfachen", "Einfaches", "Leicht", "Simpel"]
+    Gezielt:
+      comment: "Was ist genau das Ziel? Wie wird es erreicht?"
+      variants: ["Gezielte", "Gezielter", "Gezielten", "Gezieltem", "Gezieltes"]
     Ausgerichtet auf: "Auf welche Weise wird das Ziel verfolgt?"
-    Gewissermaßen: "Drückt eine unklare, relative Aussage aus."
-    Relativ: "Ohne feste Bezugsgröße, unpräzise."
-    Im Großen und Ganzen: "Allgemeine Aussage, die Details vermissen lässt."
+    Leistungsfähig:
+      comment: "Welche Leistungskennzahlen müssen erreicht werden?"
+      variants: ["Leistungsfähige", "Leistungsfähiger", "Leistungsfähigen", "Leistungsfähigem", "Leistungsfähiges", "Performant", "Performante", "Performanten", "Leistungsstark", "Leistungsstarke", "Leistungsstarken"]
+    Zuverlässig:
+      comment: "Welche Verfügbarkeit oder Ausfallrate ist gefordert?"
+      variants: ["Zuverlässige", "Zuverlässigen", "Zuverlässiges", "Verlässlich"]
+    Sicher:
+      comment: "Sicher wogegen? Welche Schutzziele und Normen gelten?"
+      variants: ["Sichere", "Sicheren", "Sicheres"]
+    Stabil:
+      comment: "Unter welcher Last und über welchen Zeitraum?"
+      variants: ["Stabile", "Stabilen", "Stabiles"]
+    Skalierbar:
+      comment: "Bis zu welcher Last oder Größe? Mit welchem Aufwand?"
+      variants: ["Skalierbare", "Skalierbarer", "Skalierbaren", "Skalierbarem", "Skalierbares"]
+    Wartbar:
+      comment: "Woran wird Wartbarkeit gemessen?"
+      variants: ["Wartbare", "Wartbarer", "Wartbaren", "Wartbarem", "Wartbares", "Wartungsfreundlich", "Wartungsarm"]
+    Sauber:
+      comment: "Welche Regeln oder Standards definieren 'sauber'?"
+      variants: ["Saubere", "Sauberen", "Sauberer"]
+    Klar:
+      comment: "Für wen ist es klar? Nach welchem Kriterium?"
+      variants: ["Klare", "Klaren", "Klares", "Eindeutig"]
+    Umfassend:
+      comment: "Was genau ist enthalten? Was nicht?"
+      variants: ["Umfassende", "Umfassender", "Umfassenden", "Umfassendem", "Umfassendes"]
+    Professionell:
+      comment: "Welcher Maßstab definiert 'professionell'?"
+      variants: ["Professionelle", "Professioneller", "Professionellen", "Professionellem", "Professionelles"]
+
+  Abschwächungen, Füllwörter und Verstärker:
+    Gewissermaßen:
+      comment: "Drückt eine unklare, relative Aussage aus."
+      variants: ["Sozusagen", "Quasi", "In gewisser Weise"]
+    Relativ:
+      comment: "Ohne feste Bezugsgröße, unpräzise."
+      variants: ["Verhältnismäßig", "Vergleichsweise"]
+    Im Großen und Ganzen:
+      comment: "Allgemeine Aussage, die Details vermissen lässt."
+      variants: ["Im Wesentlichen", "Mehr oder weniger"]
+    Eigentlich: "Gilt die Aussage oder gilt sie nicht?"
+    Irgendwie:
+      comment: "Auf welche Weise genau?"
+      variants: ["Irgendein", "Irgendeine", "Irgendwelche"]
+    Ziemlich:
+      comment: "In welchem Maß genau?"
+      variants: ["Recht gut", "Einigermaßen", "Halbwegs"]
+    Eher: "Tendenzaussage ohne klare Festlegung."
+    Im Prinzip:
+      comment: "Gilt es nun oder gibt es Einschränkungen? Welche?"
+      variants: ["Prinzipiell", "Theoretisch"]
+    Praktisch: "Fast oder tatsächlich? Welche Abweichung besteht?"
+    Natürlich:
+      comment: "Was als selbstverständlich gilt, muss trotzdem spezifiziert werden."
+      variants: ["Selbstverständlich", "Offensichtlich", "Offenkundig", "Bekanntlich", "Logischerweise"]
+    Sehr:
+      comment: "Verstärker ohne Messgröße - wie viel ist 'sehr'?"
+      variants: ["Äußerst", "Extrem", "Besonders", "Höchst", "Enorm"]
+    Durchaus:
+      comment: "Füllwort ohne inhaltliche Aussage."
+      variants: ["Halt", "Ja wohl"]
 
   Verallgemeinerte oder undefinierte Ergebnisse:
-    Verbessert: "In welcher Hinsicht wird etwas verbessert? Wie wird das gemessen?"
-    Erhöht: "Was genau wird erhöht? Um wie viel?"
-    Reduziert: "Um wie viel genau wird etwas reduziert? Wie wird das gemessen?"
-    Erleichtert: "Auf welche Weise wird etwas erleichtert? Keine genauen Maßnahmen."
-    Maximiert: "Wie wird etwas maximiert, und was genau ist das Ziel?"
-    Minimiert: "Wie wird etwas minimiert, und in welchem Umfang?"
-    Steigert: "Wie wird eine Steigerung erzielt und gemessen?"
-    
-  Kontextuell vage:
+    Verbessert:
+      comment: "In welcher Hinsicht wird etwas verbessert? Wie wird das gemessen?"
+      variants: ["Verbessern", "Verbesserung", "Verbesserungen"]
+    Erhöht:
+      comment: "Was genau wird erhöht? Um wie viel?"
+      variants: ["Erhöhen", "Erhöhung"]
+    Reduziert:
+      comment: "Um wie viel genau wird etwas reduziert? Wie wird das gemessen?"
+      variants: ["Reduzieren", "Reduzierung", "Verringert", "Verringern", "Senkt", "Senken"]
+    Erleichtert:
+      comment: "Auf welche Weise wird etwas erleichtert? Keine genauen Maßnahmen."
+      variants: ["Erleichtern", "Vereinfacht", "Vereinfachen"]
+    Maximiert:
+      comment: "Wie wird etwas maximiert, und was genau ist das Ziel?"
+      variants: ["Maximieren"]
+    Minimiert:
+      comment: "Wie wird etwas minimiert, und in welchem Umfang?"
+      variants: ["Minimieren"]
+    Steigert:
+      comment: "Wie wird eine Steigerung erzielt und gemessen?"
+      variants: ["Steigern", "Steigerung"]
+    Beschleunigt:
+      comment: "Um welchen Faktor? Gegenüber welchem Ausgangswert?"
+      variants: ["Beschleunigen"]
+    Stärkt:
+      comment: "Was wird gestärkt und woran ist das erkennbar?"
+      variants: ["Stärken", "Fördert", "Fördern"]
+
+  Vergleiche ohne Bezugsgröße:
+    Besser:
+      comment: "Besser als was? Um wie viel?"
+      variants: ["Bessere", "Besseren", "Besserer", "Besseres"]
+    Schneller:
+      comment: "Schneller als was? Um wie viel?"
+      variants: ["Schnellere", "Schnelleren"]
+    Höher:
+      comment: "Höher als welcher Bezugswert? Um wie viel?"
+      variants: ["Höhere", "Höheren", "Höherer"]
+    Niedriger:
+      comment: "Niedriger als welcher Bezugswert? Um wie viel?"
+      variants: ["Niedrigere", "Niedrigeren", "Geringer", "Geringere", "Geringeren"]
+    Größer:
+      comment: "Größer als was? Um wie viel?"
+      variants: ["Größere", "Größeren"]
+    Kleiner:
+      comment: "Kleiner als was? Um wie viel?"
+      variants: ["Kleinere", "Kleineren"]
+    Mehr: "Mehr als was? Wie viel mehr?"
+    Weniger: "Weniger als was? Wie viel weniger?"
+    Einfacher:
+      comment: "Einfacher als was? Für wen?"
+      variants: ["Einfachere", "Einfacheren", "Leichter"]
+    Zuverlässiger:
+      comment: "Was bedeutet 'zuverlässiger'? Um wie viel hat sich die Zuverlässigkeit verbessert?"
+      variants: ["Zuverlässigere", "Zuverlässigeren"]
+    Sicherer:
+      comment: "Sicherer als was? Welche Risiken sinken um wie viel?"
+      variants: ["Sicherere", "Sichereren"]
+    Möglichst:
+      comment: "Kein fester Zielwert - was ist die Mindestanforderung?"
+      variants: ["Wie möglich"]
+    Minimal:
+      comment: "Welcher konkrete Wert ist gemeint? Minimum wovon?"
+      variants: ["Minimale", "Minimalen", "Minimaler"]
+    Maximal:
+      comment: "Welcher konkrete Wert ist gemeint? Maximum wovon?"
+      variants: ["Maximale", "Maximalen", "Maximaler"]
+    Deutlich:
+      comment: "Um wie viel genau? Ein Messwert fehlt."
+      variants: ["Erheblich", "Wesentlich", "Spürbar", "Merklich", "Beträchtlich"]
+
+  Vage Bedingungen:
     Bei Bedarf: "Wann wird es benötigt? Keine klaren Kriterien."
-    Wenn möglich: "Was bedeutet 'möglich'? Unter welchen Bedingungen?"
-    Wo zutreffend: "Wann ist es 'anwendbar'? Keine klaren Anwendungsfälle."
-    Nach Bedarf: "Wie wird 'angemessen' definiert?"
-    Wie erforderlich: "Wann genau wird es 'erforderlich'?"
-    Im Allgemeinen: "Wie allgemein? Welche Ausnahmen gibt es?"
-    Typischerweise: "Wie typisch ist die Situation?"
-    
-  Fehlende Verbindlichkeit:
-    Beabsichtigt: "Keine feste Zusage, dass etwas tatsächlich passiert."
-    Plant: "Keine Garantie, dass der Plan tatsächlich umgesetzt wird."
-    Zielt ab auf: "Kein klarer Hinweis darauf, dass das Ziel tatsächlich erreicht wird."
-    Soll bemühen: "Keine feste Verpflichtung, sondern Bemühung."
-    Erwartet: "Keine klare Anforderung, nur eine Erwartung."
-    
-  Unklarheit in der Zielgruppe:
-    Endbenutzer: "Unklar, wer genau der Endbenutzer ist. Ist es ein Administrator, ein Kunde, oder jemand anderes?"
-    Kunde: "Was für ein Kunde? Interner Kunde, externer Kunde oder jemand anderes?"
-    Stakeholder: "Welche spezifischen Stakeholder sind gemeint?"
-    
-  Unklare technische Begriffe:
-    State-of-the-art: "Was bedeutet das? Welcher Standard wird genau gemeint?"
-    Spitzentechnologie: "Unklar, was damit konkret gemeint ist."
-    Robust: "Was bedeutet 'robust'? Wie wird Robustheit gemessen oder nachgewiesen?"
-    Innovativ: "Welcher Innovationsgrad ist gemeint? Oft ein Marketingbegriff ohne konkrete Aussage."
-    
+    Nach Bedarf:
+      comment: "Wer stellt den Bedarf fest? Nach welchen Kriterien?"
+      variants: ["Je nach Bedarf", "Bedarfsgerecht", "Bedarfsweise"]
+    Wenn möglich:
+      comment: "Was bedeutet 'möglich'? Unter welchen Bedingungen?"
+      variants: ["Falls möglich", "Sofern möglich", "Soweit möglich", "Wo möglich"]
+    Wo zutreffend:
+      comment: "Wann ist es 'zutreffend'? Keine klaren Anwendungsfälle."
+      variants: ["Falls zutreffend", "Sofern zutreffend", "Soweit zutreffend", "Sofern anwendbar", "Falls anwendbar"]
+    Wie erforderlich:
+      comment: "Wann genau wird es 'erforderlich'?"
+      variants: ["Falls erforderlich", "Sofern erforderlich", "Soweit erforderlich", "Wenn nötig", "Falls nötig", "Falls notwendig", "Wenn notwendig", "Sofern notwendig"]
+    Soweit sinnvoll:
+      comment: "Wer beurteilt, was sinnvoll ist?"
+      variants: ["Wo sinnvoll", "Sofern sinnvoll", "Falls sinnvoll"]
+    Im Allgemeinen:
+      comment: "Wie allgemein? Welche Ausnahmen gibt es?"
+      variants: ["Generell", "Allgemein"]
+    Typischerweise: "Wie typisch ist die Situation? Was gilt im untypischen Fall?"
+    Normalerweise:
+      comment: "Was ist die Regel? Was ist die Ausnahme?"
+      variants: ["Üblicherweise", "Gewöhnlich", "Für gewöhnlich", "Im Normalfall", "Im Regelfall"]
+    In der Regel:
+      comment: "Welche Ausnahmen gibt es und was gilt dann?"
+      variants: ["i. d. R.", "i.d.R."]
+    Unter normalen Bedingungen:
+      comment: "Was sind 'normale' Bedingungen? Was gilt außerhalb?"
+      variants: ["Unter normalen Umständen", "Im Normalbetrieb"]
+    Im Idealfall:
+      comment: "Was gilt, wenn der Idealfall nicht eintritt?"
+      variants: ["Idealerweise", "Im besten Fall", "Bestenfalls"]
+    In Ausnahmefällen:
+      comment: "Welche Ausnahmefälle sind gemeint? Wer entscheidet?"
+      variants: ["Im Ausnahmefall", "Ausnahmsweise", "Im Einzelfall"]
+    Je nach:
+      comment: "Wovon genau hängt es ab und mit welchem Ergebnis?"
+      variants: ["Abhängig von", "Situationsabhängig", "Situationsbedingt", "Kontextabhängig"]
+
+  Unklare Akteure und Verantwortlichkeiten:
+    Endbenutzer:
+      comment: "Unklar, wer genau der Endbenutzer ist. Ist es ein Administrator, ein Kunde oder jemand anderes?"
+      variants: ["Endnutzer", "Endanwender", "Endkunde", "Endkunden"]
+    Benutzer:
+      comment: "Welche Rolle ist gemeint? Welche Rechte und Kenntnisse hat sie?"
+      variants: ["Nutzer", "Anwender", "User"]
+    Kunde:
+      comment: "Was für ein Kunde? Interner Kunde, externer Kunde oder jemand anderes?"
+      variants: ["Kunden"]
+    Stakeholder:
+      comment: "Welche spezifischen Stakeholder sind gemeint?"
+      variants: ["Interessengruppen", "Interessenvertreter"]
+    Man: "Wer genau handelt? Ein Akteur fehlt."
+    Jemand:
+      comment: "Wer genau? Eine Rolle oder Person muss benannt werden."
+      variants: ["Irgendjemand"]
+    Beteiligte:
+      comment: "Welche Personen oder Rollen sind beteiligt?"
+      variants: ["Beteiligten", "Betroffene", "Betroffenen"]
+    Zuständige:
+      comment: "Wer ist zuständig? Rolle oder Stelle benennen."
+      variants: ["Zuständigen", "Zuständige Stelle", "Verantwortliche", "Verantwortlichen"]
+
+  Unklare Verweise:
+    Siehe oben:
+      comment: "Wo genau? Ein Verweis auf Kapitel oder Kennung fehlt."
+      variants: ["s. o.", "s.o.", "Siehe unten", "s. u.", "s.u."]
+    Wie oben:
+      comment: "Worauf genau wird verwiesen?"
+      variants: ["Wie oben beschrieben", "Wie oben erwähnt", "Wie zuvor", "Wie gehabt"]
+    Oben genannt:
+      comment: "Welches Element genau? Eine eindeutige Kennung fehlt."
+      variants: ["Oben genannte", "Oben genannten", "o. g.", "o.g.", "Obige", "Obigen", "Vorgenannte", "Vorgenannten"]
+    Wie bereits erwähnt:
+      comment: "Wo wurde es erwähnt? Der Verweis ist nicht nachvollziehbar."
+      variants: ["Wie erwähnt", "Wie beschrieben"]
+    Wie besprochen:
+      comment: "Wann und mit wem? Das Ergebnis ist nicht dokumentiert."
+      variants: ["Wie vereinbart", "Wie abgestimmt", "Wie abgesprochen"]
+    Wie üblich:
+      comment: "Was ist üblich? Für wen?"
+      variants: ["Wie gewohnt", "Wie bisher"]
+    Analog zu:
+      comment: "Welche Eigenschaften werden übernommen, welche nicht?"
+      variants: ["Analog", "Sinngemäß"]
+
+  Platzhalter und offene Punkte:
+    TBD:
+      comment: "Offener Punkt - Inhalt, Verantwortlicher und Termin fehlen."
+      variants: ["TBC", "TBA", "t.b.d."]
+    TODO:
+      comment: "Unerledigte Aufgabe im Dokument."
+      variants: ["FIXME", "XXX"]
+    Noch offen:
+      comment: "Wer klärt das bis wann?"
+      variants: ["Noch zu klären", "Noch unklar", "Offener Punkt", "Offene Punkte"]
+    Noch festzulegen:
+      comment: "Wer legt es bis wann fest?"
+      variants: ["Noch zu definieren", "Noch zu bestimmen", "Noch nicht festgelegt", "Noch nicht definiert"]
+    Wird nachgereicht:
+      comment: "Von wem und bis wann?"
+      variants: ["Wird ergänzt", "In Arbeit"]
+    Platzhalter:
+      comment: "Der endgültige Inhalt fehlt."
+      variants: ["Lorem ipsum"]
+
+  Schlagwörter ohne technische Aussage:
+    State-of-the-art:
+      comment: "Was bedeutet das? Welcher Standard wird genau gemeint?"
+      variants: ["State of the art", "Stand der Technik"]
+    Spitzentechnologie:
+      comment: "Unklar, was damit konkret gemeint ist."
+      variants: ["Hightech", "High-Tech", "Cutting-edge"]
+    Robust:
+      comment: "Was bedeutet 'robust'? Wie wird Robustheit gemessen oder nachgewiesen?"
+      variants: ["Robuste", "Robusten", "Robuster", "Robustes"]
+    Innovativ:
+      comment: "Welcher Innovationsgrad ist gemeint? Oft ein Marketingbegriff ohne konkrete Aussage."
+      variants: ["Innovative", "Innovativer", "Innovativen", "Innovativem", "Innovatives", "Wegweisend", "Revolutionär", "Bahnbrechend"]
+    Modern:
+      comment: "Modern gemessen woran? Welche Technologie oder Version?"
+      variants: ["Moderne", "Modernen", "Moderner", "Modernes", "Zeitgemäß"]
+    Zukunftssicher:
+      comment: "Gegenüber welchen künftigen Anforderungen? Für welchen Zeitraum?"
+      variants: ["Zukunftssichere", "Zukunftssicherer", "Zukunftssicheren", "Zukunftssicherem", "Zukunftssicheres", "Zukunftsfähig", "Zukunftsorientiert"]
+    Best Practice:
+      comment: "Welche Praxis genau? Aus welcher Quelle?"
+      variants: ["Best Practices", "Bewährte Verfahren"]
+    Nahtlos:
+      comment: "Welche Schnittstellen und Übergänge sind gemeint? Was heißt 'ohne Naht'?"
+      variants: ["Nahtlose", "Nahtloser", "Nahtlosen", "Nahtlosem", "Nahtloses"]
+    Intelligent:
+      comment: "Welche Logik oder welches Verfahren steckt dahinter?"
+      variants: ["Intelligente", "Intelligenter", "Intelligenten", "Intelligentem", "Intelligentes", "Smart", "Smarte", "Smarten"]
+    Ganzheitlich:
+      comment: "Welche Aspekte sind konkret abgedeckt?"
+      variants: ["Ganzheitliche", "Ganzheitlicher", "Ganzheitlichen", "Ganzheitlichem", "Ganzheitliches"]
+    Erstklassig:
+      comment: "Nach welchem Maßstab? Im Vergleich wozu?"
+      variants: ["Erstklassige", "Erstklassiger", "Erstklassigen", "Erstklassigem", "Erstklassiges", "Weltklasse", "Führend", "Führende", "Führenden"]
+    Synergie:
+      comment: "Welcher konkrete, messbare Nutzen entsteht?"
+      variants: ["Synergien", "Synergieeffekte"]
+
   Unklare Verhaltensbeschreibung:
-    Angemessen reagieren: "Wie sieht die 'angemessene' Reaktion aus? Keine klare Definition des erwarteten Verhaltens."
-    Elegantes Scheitern: "Was bedeutet 'anmutig scheitern'? Was passiert, wenn ein System ausfällt?"
-    Korrekt verhalten: "Wie wird Korrektheit definiert?"
-    
+    Angemessen reagieren:
+      comment: "Wie sieht die 'angemessene' Reaktion aus? Keine klare Definition des erwarteten Verhaltens."
+      variants: ["Reagiert angemessen", "Angemessene Reaktion"]
+    Elegantes Scheitern:
+      comment: "Was bedeutet 'elegant scheitern'? Was passiert, wenn ein System ausfällt?"
+      variants: ["Fehlertolerant", "Fehlertolerante", "Fehlertoleranten", "Ausfallsicher"]
+    Korrekt verhalten:
+      comment: "Wie wird Korrektheit definiert?"
+      variants: ["Verhält sich korrekt", "Korrektes Verhalten"]
+    Korrekt:
+      comment: "Korrekt nach welcher Spezifikation oder welchem Kriterium?"
+      variants: ["Korrekte", "Korrekten", "Korrektes", "Richtig", "Ordnungsgemäß", "Fehlerfrei"]
+    Wie erwartet:
+      comment: "Welche Erwartung ist gemeint? Wo ist sie festgehalten?"
+      variants: ["Erwartungsgemäß", "Wie vorgesehen", "Wie gewünscht"]
+    Reibungslos:
+      comment: "Welche Störungen dürfen in welchem Umfang auftreten?"
+      variants: ["Reibungslose", "Reibungsloser", "Reibungslosen", "Reibungslosem", "Reibungsloses", "Problemlos", "Störungsfrei"]
+
   Nicht messbare Erfolgsfaktoren:
-    Verbesserte Leistung: "Was bedeutet 'verbesserte Leistung'? Welche Metriken werden verwendet?"
-    Bessere Sicherheit: "Wie wird 'bessere Sicherheit' gemessen? Welche Bedrohungen werden reduziert?"
-    Zuverlässiger: "Was bedeutet 'zuverlässiger'? Um wie viel hat sich die Zuverlässigkeit verbessert?"
-    
+    Verbesserte Leistung:
+      comment: "Was bedeutet 'verbesserte Leistung'? Welche Metriken werden verwendet?"
+      variants: ["Bessere Leistung", "Bessere Performance", "Verbesserte Performance", "Gute Performance"]
+    Bessere Sicherheit:
+      comment: "Wie wird 'bessere Sicherheit' gemessen? Welche Bedrohungen werden reduziert?"
+      variants: ["Höhere Sicherheit", "Hohe Sicherheit", "Verbesserte Sicherheit"]
+    Hohe Qualität:
+      comment: "Welche Qualitätsmerkmale und Grenzwerte gelten?"
+      variants: ["Höhere Qualität", "Bessere Qualität", "Hoher Qualität"]
+    Hohe Verfügbarkeit:
+      comment: "Welche Verfügbarkeit in Prozent über welchen Zeitraum?"
+      variants: ["Hochverfügbar", "Hochverfügbare", "Hochverfügbaren", "Hochverfügbarkeit"]
+    Kurze Antwortzeiten:
+      comment: "Welche Antwortzeit bei welcher Last und für welchen Anteil der Anfragen?"
+      variants: ["Kurze Antwortzeit", "Schnelle Antwortzeiten", "Geringe Latenz", "Kurze Ladezeiten"]
+    Hohe Zuverlässigkeit:
+      comment: "Welche Ausfallrate oder MTBF ist gefordert?"
+      variants: ["Höhere Zuverlässigkeit"]
+    Hohe Benutzerakzeptanz:
+      comment: "Wie wird Akzeptanz erhoben? Welcher Zielwert gilt?"
+      variants: ["Hohe Akzeptanz", "Hohe Kundenzufriedenheit"]
+
   Schwache Aussagen über Benutzerfreundlichkeit:
-    Benutzerfreundlich: "Was genau bedeutet 'benutzerfreundlich'? Welche Funktionen?"
-    Intuitive Benutzeroberfläche: "Wie wird 'intuitiv' definiert?"
-    Einfach zu bedienen: "Keine klaren Kriterien, wie Einfachheit gemessen wird."
+    Benutzerfreundlich:
+      comment: "Was genau bedeutet 'benutzerfreundlich'? Für wen und woran gemessen?"
+      variants: ["Benutzerfreundliche", "Benutzerfreundlicher", "Benutzerfreundlichen", "Benutzerfreundlichem", "Benutzerfreundliches", "Nutzerfreundlich", "Anwenderfreundlich", "Bedienerfreundlich"]
+    Intuitiv:
+      comment: "Wie wird 'intuitiv' definiert? Für welche Nutzergruppe?"
+      variants: ["Intuitive", "Intuitiver", "Intuitiven", "Intuitivem", "Intuitives", "Intuitive Benutzeroberfläche"]
+    Einfach zu bedienen:
+      comment: "Keine klaren Kriterien, wie Einfachheit gemessen wird."
+      variants: ["Leicht zu bedienen", "Einfach bedienbar", "Leicht bedienbar", "Einfache Bedienung"]
+    Selbsterklärend:
+      comment: "Für wen? Ohne welche Vorkenntnisse?"
+      variants: ["Selbsterklärende", "Selbsterklärender", "Selbsterklärenden", "Selbsterklärendem", "Selbsterklärendes"]
+    Leicht verständlich:
+      comment: "Für welche Zielgruppe? Wie wird Verständlichkeit geprüft?"
+      variants: ["Einfach verständlich", "Leicht erlernbar", "Leicht zu erlernen"]
+    Übersichtlich:
+      comment: "Welche Gestaltungsregeln definieren 'übersichtlich'?"
+      variants: ["Übersichtliche", "Übersichtlicher", "Übersichtlichen", "Übersichtlichem", "Übersichtliches"]
+    Komfortabel:
+      comment: "Woran wird Komfort gemessen?"
+      variants: ["Komfortable", "Komfortablen", "Bequem"]
+    Ansprechend:
+      comment: "Geschmacksurteil - welche Gestaltungsvorgaben gelten?"
+      variants: ["Ansprechende", "Ansprechender", "Ansprechenden", "Ansprechendem", "Ansprechendes", "Attraktiv", "Attraktive", "Attraktiven"]
+    Ergonomisch:
+      comment: "Nach welcher Norm oder welchem Kriterium?"
+      variants: ["Ergonomische", "Ergonomischer", "Ergonomischen", "Ergonomischem", "Ergonomisches"]
+
 
 english:
-  Approximate Terms:
-    Approximately: "A vague measure; a more precise value should be provided."
-    Roughly: "Indicates an approximation without specificity."
-    About: "Suggests a general figure or time without exact details."
-
-  Ambiguity in timing or quantity:
+  Ambiguity in timing or frequency:
     Often: "How often exactly?"
     Sometimes: "When exactly? In which cases?"
-    Frequently: "How often is 'frequently'?"
-    Occasionally: "Unclear how often or when."
-    Rarely: "What does 'rarely' mean? How often is that?"
-    Usually: "What is the rule? What is the exception?"
-    Soon: "How soon? A specific time frame is missing."
+    Frequently:
+      comment: "How often is 'frequently'?"
+      variants: ["Frequent"]
+    Occasionally:
+      comment: "Unclear how often or when."
+      variants: ["Occasional", "From time to time", "Now and then"]
+    Rarely:
+      comment: "What does 'rarely' mean? How often is that?"
+      variants: ["Seldom", "Infrequently"]
+    Regularly:
+      comment: "At what interval exactly?"
+      variants: ["Regular", "On a regular basis"]
+    Periodically:
+      comment: "With what period?"
+      variants: ["Periodic"]
+    Soon:
+      comment: "How soon? A specific time frame is missing."
+      variants: ["Shortly"]
+    Later:
+      comment: "When exactly? A date or trigger is missing."
+      variants: ["At a later date", "At a later stage"]
     In the future: "No specific time given."
     In the near future: "Unclear time frame."
-    Eventually: "When exactly?"
-    
-  Ambiguity in capability:
-    Supports: "What exactly is supported? To what extent?"
-    Handles: "In what way is it 'handled' or 'processed'?"
-    Processes: "Unclear what the process looks like or what is processed."
-    Manages: "How is something 'managed'? What does it mean exactly?"
-    Deals with: "No clear description of the behavior or method."
-    Optimizes: "What specific measures are taken to optimize?"
-    Assists: "How is support provided? To what extent?"
-    Helps with: "Which specific aspects are being supported?"
-    
-  Uncertainty in requirements or behavior:
+    Eventually:
+      comment: "When exactly?"
+      variants: ["At some point", "Ultimately"]
+    Timely:
+      comment: "Within which deadline?"
+      variants: ["In a timely manner", "In a timely fashion"]
+    Immediately:
+      comment: "Within what time span? 'Immediately' is not measurable."
+      variants: ["Instantly", "Instantaneously", "Promptly", "Right away", "At once"]
+    As soon as possible:
+      comment: "Who decides what is possible? A deadline is missing."
+      variants: ["ASAP", "As quickly as possible", "At the earliest opportunity"]
+    Short-term:
+      comment: "Which period is meant?"
+      variants: ["Short term", "In the short run"]
+    Medium-term:
+      comment: "Which period is meant?"
+      variants: ["Medium term", "Mid-term"]
+    Long-term:
+      comment: "Which period is meant?"
+      variants: ["Long term", "In the long run"]
+    In due course:
+      comment: "When is that? Who sets the date?"
+      variants: ["In due time", "When the time comes"]
+    Real-time:
+      comment: "What maximum delay is acceptable?"
+      variants: ["Real time", "Realtime", "Near real-time", "Near real time"]
+
+  Approximate terms:
+    Approximately:
+      comment: "A vague measure; a more precise value should be provided."
+      variants: ["Approx.", "Approximate"]
+    Roughly:
+      comment: "Indicates an approximation without specificity."
+      variants: ["Rough", "Ballpark"]
+    About: "Suggests a general figure or time without exact details."
+    Around: "An approximation - which tolerance is acceptable?"
+    Nearly:
+      comment: "How large may the deviation be?"
+      variants: ["Almost", "Close to", "Just about"]
+    Up to: "Only an upper bound - which value is reached at least?"
+    On the order of:
+      comment: "Which concrete range of values is meant?"
+      variants: ["In the range of", "In the region of"]
+    Estimated:
+      comment: "What is the estimate based on? How accurate is it?"
+      variants: ["Estimate", "Give or take"]
+
+  Unclear functional description:
+    Supports:
+      comment: "What exactly is supported? To what extent?"
+      variants: ["Support", "Supported", "Supporting"]
+    Handles:
+      comment: "In what way is it 'handled'?"
+      variants: ["Handle", "Handled", "Handling"]
+    Processes:
+      comment: "Unclear what the process looks like or what is processed."
+      variants: ["Processed"]
+    Manages:
+      comment: "How is something 'managed'? What does it mean exactly?"
+      variants: ["Manage", "Managed"]
+    Deals with:
+      comment: "No clear description of the behavior or method."
+      variants: ["Deal with", "Takes care of", "Take care of"]
+    Optimizes:
+      comment: "What specific measures are taken to optimize?"
+      variants: ["Optimize", "Optimized", "Optimises", "Optimise", "Optimised", "Optimization"]
+    Assists:
+      comment: "How is assistance provided? To what extent?"
+      variants: ["Assist", "Assists with"]
+    Helps with:
+      comment: "Which specific aspects are being supported?"
+      variants: ["Help with", "Helps", "Helps to"]
+    Enables:
+      comment: "By what means? What exactly must the system do?"
+      variants: ["Enable", "Allows", "Allow", "Allows for"]
+    Addresses:
+      comment: "How exactly is the issue addressed? With what result?"
+      variants: ["Address", "Accommodates", "Accommodate", "Caters for"]
+    Takes into account:
+      comment: "What concrete effect does the consideration have?"
+      variants: ["Take into account", "Accounts for"]
+    Ensure:
+      comment: "Unclear how ensuring occurs or if it is truly guaranteed."
+      variants: ["Ensures", "Ensuring", "Make sure", "Makes sure"]
+    Guarantee:
+      comment: "By what measure is it guaranteed? How is it verified?"
+      variants: ["Guarantees", "Guaranteed", "Assure", "Assures"]
+
+  Non-binding modal verbs and probabilities:
     Might: "Unclear if something actually happens or is only possible."
     May: "Unclear if something actually happens or is only possible."
     Could: "No definitive statement about the behavior."
-    Possibly: "Unclear likelihood."
-    Likely: "How likely exactly?"
-    Probably: "What is the probability? No clear statement."
-    
-  Inaccuracy in actions:
-    Try to: "Does this mean it doesn't always work?"
-    Attempt to: "Does it always succeed, or is failure possible?"
-    Consider: "Is an action actually taken, or only considered?"
-    Ensure: "Unclear how ensuring occurs or if it is truly guaranteed."
-    Expect: "What exactly is expected, and how is it verified?"
-    Should: "Implies that something is not mandatory. It is not binding."
     Can: "Describes what is possible, but not what actually will happen."
-    
-  Lack of specificity in qualifiers:
-    Etc.: "What other elements are meant? It remains vague."
-    And/or: "Leads to ambiguity. Does it mean both or just one?"
-    Similar to: "No clear differentiation or definition."
-    Appropriate: "What is considered 'appropriate'?"
-    Relevant: "What relevance criteria are being used?"
-    Sufficient: "What does 'sufficient' mean? How is it measured?"
-    Reasonable: "What exactly is a 'reasonable' expectation?"
-    Adequate: "What is considered 'adequate'?"
-    Substantial: "How large or significant is 'substantial'?"
-    
-  Unclear scope or definition:
-    Some: "How many? What specific elements are meant?"
-    Partly: "Which part exactly?"
-    Several: "How many? The exact scope is not defined."
-    Many: "How many? The quantity is not specified."
-    Various: "Which specific elements are meant?"
-    Multiple: "How many exactly?"
-    Numerous: "No exact number is given."
-    Few: "How many are 'few'?"
-    
-  Subjective terms:
-    Efficient: "What does 'efficient' mean? There is no concrete measurement."
-    Effective: "How is effectiveness measured?"
-    Fast: "How fast exactly?"
-    High-quality: "What does 'high-quality' mean? What metrics are used?"
-    Best: "What defines the 'best' in this context?"
-    User-friendly: "What does 'user-friendly' mean? For whom?"
-    Flexible: "How flexible? Under what conditions?"
-    Simple: "What does 'simple' mean? For whom is it simple?"
-    Targeted: "What is the exact goal? How is it achieved?"
-    Aimed at: "How is the goal pursued?"
-    Somewhat: "Expresses a vague, relative statement."
-    Relatively: "Lacks a fixed reference, imprecise."
-    Overall: "General statement that lacks details."
-    
-  Generalized or undefined outcomes:
-    Improves: "In what way is something improved? How is it measured?"
-    Increases: "What exactly is increased? By how much?"
-    Reduces: "By how much is something reduced? How is it measured?"
-    Enhances: "What is improved, and how is it measured?"
-    Facilitates: "In what way is something facilitated? No clear actions."
-    Maximizes: "How is something maximized, and what exactly is the goal?"
-    Minimizes: "How is something minimized, and to what extent?"
-    Boost: "How is an increase achieved and measured?"
-    
-  Contextually vague:
-    As needed: "When is it needed? No clear criteria."
-    If possible: "What does 'possible' mean? Under what conditions?"
-    Where applicable: "When is it 'applicable'? No clear use cases."
-    As appropriate: "How is 'appropriate' defined?"
-    As required: "When exactly is it 'required'?"
-    Generally: "How general? What exceptions exist?"
-    Typically: "How typical is the situation?"
-    
+    Should:
+      comment: "Implies that something is not mandatory. It is not binding."
+      variants: ["Ought to"]
+    Would: "Under which condition? The conditional leaves the obligation open."
+    Possibly:
+      comment: "Unclear likelihood."
+      variants: ["Perhaps", "Maybe", "Potentially", "Conceivably"]
+    Likely:
+      comment: "How likely exactly?"
+      variants: ["Unlikely", "Most likely"]
+    Probably:
+      comment: "What is the probability? No clear statement."
+      variants: ["Presumably", "Supposedly"]
+    Optionally:
+      comment: "Who decides whether it is implemented? Under which condition?"
+      variants: ["Optional"]
+    Preferably:
+      comment: "Is it a requirement or only a preference? Which priority?"
+      variants: ["Preferred", "Desirable", "Nice to have", "Nice-to-have"]
+
   Lack of commitment:
-    Intends to: "No firm commitment that something will actually happen."
-    Plans to: "No guarantee that the plan will actually be implemented."
-    Aims to: "No clear indication that the goal will actually be achieved."
-    Shall endeavor to: "No firm obligation, only an effort."
-    Is expected to: "No clear requirement, only an expectation."
-    
-  Unclear audience:
-    End-user: "Unclear who the end-user is. Is it an admin, a customer, or someone else?"
-    Customer: "What kind of customer? Internal, external, or someone else?"
-    Stakeholder: "Which specific stakeholders are meant?"
-    
-  Unclear technical terms:
-    State-of-the-art: "What does this mean? Which standard is being referenced?"
-    Cutting-edge: "Unclear what this specifically refers to. What is the purpose or benefit?"
-    Robust: "What does 'robust' mean? How is robustness measured or demonstrated?"
-    Innovative: "Lacks a clear definition of innovation; often used as a marketing term."
-    
-  Unclear behavior description:
-    Responds appropriately: "What does 'appropriate' response mean? No clear definition."
-    Fails gracefully: "What does 'graceful failure' mean? What happens when a system fails?"
-    Behaves correctly: "How is correctness defined? No concrete definition for correct behavior."
-    
-  Non-measurable success factors:
-    Improved performance: "What does 'improved performance' mean? What metrics are used?"
-    Better security: "How is 'better security' measured? What threats are mitigated?"
+    Intends to:
+      comment: "No firm commitment that something will actually happen."
+      variants: ["Intend to", "Intended to", "Is intended to"]
+    Plans to:
+      comment: "No guarantee that the plan will actually be implemented."
+      variants: ["Plan to", "Planned"]
+    Aims to:
+      comment: "No clear indication that the goal will actually be achieved."
+      variants: ["Aim to", "Aims at", "Aimed at"]
+    Endeavor:
+      comment: "No firm obligation, only an effort."
+      variants: ["Endeavour", "Endeavors", "Endeavours", "Shall endeavor to", "Strive to", "Strives to", "Seek to", "Seeks to"]
+    Expect:
+      comment: "No clear requirement, only an expectation. How is it verified?"
+      variants: ["Expects", "Expected", "Is expected to"]
+    Try to:
+      comment: "Does this mean it doesn't always work?"
+      variants: ["Tries to", "Trying to", "Tried to"]
+    Attempt to:
+      comment: "Does it always succeed, or is failure possible?"
+      variants: ["Attempts to", "Attempting to"]
+    Consider:
+      comment: "Is an action actually taken, or only considered?"
+      variants: ["Considers", "Considered", "Take into consideration"]
+    Hope to:
+      comment: "A hope is not a commitment."
+      variants: ["Hopes to", "Hopefully"]
+    Best effort:
+      comment: "What is delivered at a minimum if the effort falls short?"
+      variants: ["Best-effort", "Best efforts", "Reasonable efforts"]
+    Envisaged:
+      comment: "Is it decided or only an idea?"
+      variants: ["Envisioned", "Anticipated", "Foreseen"]
+    To the best of our knowledge:
+      comment: "Not a verifiable commitment."
+      variants: ["To the best of my knowledge"]
+
+  Unspecific qualifiers and open-ended lists:
+    Etc.:
+      comment: "What other elements are meant? It remains vague."
+      variants: ["Et cetera", "And so on", "And so forth"]
+    And/or: "Leads to ambiguity. Does it mean both or just one?"
+    For example:
+      comment: "Incomplete list - what else applies?"
+      variants: ["e.g.", "For instance", "Such as"]
+    Among others:
+      comment: "What else belongs to it? The list is not exhaustive."
+      variants: ["Among other things", "Including but not limited to", "Not limited to"]
+    Or similar:
+      comment: "What counts as similar? The list is not exhaustive."
+      variants: ["And the like", "Or the like", "Or equivalent"]
+    Similar to:
+      comment: "No clear differentiation or definition."
+      variants: ["Comparable to"]
+    Appropriate:
+      comment: "What is considered 'appropriate'?"
+      variants: ["Appropriately"]
+    Suitable:
+      comment: "Suitable for what? By which criteria?"
+      variants: ["Suitably", "Proper", "Fitting"]
+    Relevant: "What relevance criteria are being used?"
+    Sufficient:
+      comment: "What does 'sufficient' mean? How is it measured?"
+      variants: ["Sufficiently", "Enough"]
+    Reasonable:
+      comment: "What exactly is a 'reasonable' expectation?"
+      variants: ["Reasonably", "Sensible"]
+    Adequate:
+      comment: "What is considered 'adequate'?"
+      variants: ["Adequately"]
+    Substantial: "How large or significant is 'substantial'?"
+    Significant: "From which value on is something significant?"
+    Acceptable:
+      comment: "Acceptable to whom? Which limit applies?"
+      variants: ["Tolerable", "Satisfactory"]
+    Common:
+      comment: "Common for whom? By which standard?"
+      variants: ["Customary", "Conventional"]
+    Necessary:
+      comment: "What exactly is necessary? Who determines it?"
+      variants: ["Needed"]
+    Meaningful:
+      comment: "Who judges what is meaningful? By which criteria?"
+      variants: ["Useful"]
+
+  Indefinite quantities:
+    Some: "How many? What specific elements are meant?"
+    Certain: "Which ones exactly?"
+    Partly:
+      comment: "Which part exactly?"
+      variants: ["Partially", "In part"]
+    Several: "How many? The exact scope is not defined."
+    Many:
+      comment: "How many? The quantity is not specified."
+      variants: ["Much", "A lot of", "Lots of", "Plenty of"]
+    Various:
+      comment: "Which specific elements are meant?"
+      variants: ["A variety of", "Diverse"]
+    Multiple: "How many exactly?"
+    Numerous:
+      comment: "No exact number is given."
+      variants: ["A number of", "A large number of"]
+    Few:
+      comment: "How many are 'few'?"
+      variants: ["A few", "A couple of", "A handful of"]
+    Most:
+      comment: "What share exactly? Which ones are not included?"
+      variants: ["Majority", "The majority of"]
+    Mostly:
+      comment: "What share exactly? What is excluded?"
+      variants: ["Mainly", "Largely", "Predominantly", "For the most part", "Primarily"]
+
+  Universal quantifiers and absolute statements:
+    All:
+      comment: "Really all, without exception? Is the set clearly delimited?"
+      variants: ["Everything", "Everyone", "Everybody"]
+    Every:
+      comment: "Does this really hold for every case? What exceptions exist?"
+      variants: ["Any", "Anything", "Anyone"]
+    Always:
+      comment: "Really without exception? Even in case of failure?"
+      variants: ["At all times", "At any time", "Constantly"]
+    Never:
+      comment: "Really under no circumstances? How is that demonstrated?"
+      variants: ["At no time", "Under no circumstances"]
+    None:
+      comment: "Does this hold without exception? How is it verified?"
+      variants: ["No one", "Nobody", "Nothing"]
+    Without exception:
+      comment: "Is a statement without any exception verifiable?"
+      variants: ["Under all circumstances", "In all cases", "Unrestricted"]
+    Completely:
+      comment: "How is completeness measured?"
+      variants: ["Fully", "Entirely", "Totally", "Wholly"]
+    Arbitrary:
+      comment: "Really without limits? Which values are permitted?"
+      variants: ["Arbitrarily"]
+    Unlimited:
+      comment: "There are always technical limits - which ones apply?"
+      variants: ["Infinite", "Unbounded", "Limitless"]
+
+  Subjective evaluations:
+    Efficient:
+      comment: "What does 'efficient' mean? There is no concrete measurement."
+      variants: ["Efficiently"]
+    Effective:
+      comment: "How is effectiveness measured?"
+      variants: ["Effectively"]
+    Fast:
+      comment: "How fast exactly?"
+      variants: ["Quick", "Quickly", "Rapid", "Rapidly", "Speedy"]
+    Slow:
+      comment: "How slow exactly? Which limit applies?"
+      variants: ["Slowly"]
+    High-quality: "What does 'high-quality' mean? What metrics are used?"
+    Best:
+      comment: "What defines the 'best' in this context?"
+      variants: ["Best possible", "Optimal", "Optimally"]
+    Good:
+      comment: "By what is 'good' measured?"
+      variants: ["Great", "Nice", "Excellent"]
+    Flexible:
+      comment: "How flexible? Under what conditions?"
+      variants: ["Flexibly", "Versatile"]
+    Simple:
+      comment: "What does 'simple' mean? For whom is it simple?"
+      variants: ["Easy", "Easily", "Straightforward"]
+    Targeted: "What is the exact goal? How is it achieved?"
+    Powerful:
+      comment: "Which performance figures must be reached?"
+      variants: ["High-performance", "High performance", "Performant"]
+    Reliable:
+      comment: "Which availability or failure rate is required?"
+      variants: ["Reliably", "Dependable"]
+    Secure:
+      comment: "Secure against what? Which protection goals and standards apply?"
+      variants: ["Securely", "Safe", "Safely"]
+    Stable: "Under which load and over which period?"
+    Scalable:
+      comment: "Up to which load or size? At what cost?"
+      variants: ["Scales", "Scalability"]
+    Maintainable:
+      comment: "How is maintainability measured?"
+      variants: ["Easy to maintain", "Low-maintenance"]
+    Clean:
+      comment: "Which rules or standards define 'clean'?"
+      variants: ["Tidy", "Elegant"]
+    Clear:
+      comment: "Clear to whom? By which criterion?"
+      variants: ["Unambiguous"]
+    Comprehensive:
+      comment: "What exactly is included? What is not?"
+      variants: ["Extensive", "Thorough"]
+    Professional:
+      comment: "Which benchmark defines 'professional'?"
+      variants: ["Professionally"]
+    Lightweight:
+      comment: "Measured by what? Size, memory, dependencies?"
+      variants: ["Lean"]
+    Responsive: "Which response time under which load?"
+
+  Hedges, fillers and intensifiers:
+    Somewhat:
+      comment: "Expresses a vague, relative statement."
+      variants: ["Kind of", "Sort of", "In a way", "So to speak"]
+    Relatively:
+      comment: "Lacks a fixed reference, imprecise."
+      variants: ["Comparatively"]
+    Overall:
+      comment: "General statement that lacks details."
+      variants: ["By and large", "On the whole", "More or less"]
+    Basically:
+      comment: "Does the statement hold or are there restrictions? Which?"
+      variants: ["Essentially", "In essence", "In principle", "Fundamentally"]
+    Actually: "Does the statement hold or not?"
+    Somehow: "In what way exactly?"
+    Quite:
+      comment: "To what degree exactly?"
+      variants: ["Rather", "Fairly", "Pretty much", "Moderately"]
+    To some extent:
+      comment: "To which extent exactly?"
+      variants: ["To a certain extent", "To some degree", "To a certain degree"]
+    Virtually:
+      comment: "Almost or actually? Which deviation exists?"
+      variants: ["Practically"]
+    Obviously:
+      comment: "What seems self-evident still needs to be specified."
+      variants: ["Of course", "Naturally", "Clearly", "Evidently", "Needless to say"]
+    Very:
+      comment: "Intensifier without a measure - how much is 'very'?"
+      variants: ["Extremely", "Highly", "Really", "Particularly", "Especially", "Incredibly", "Hugely"]
+    Simply:
+      comment: "Filler without content; may hide complexity."
+      variants: ["Just", "Merely"]
+
+  Generalized or undefined outcomes:
+    Improves:
+      comment: "In what way is something improved? How is it measured?"
+      variants: ["Improve", "Improved", "Improving", "Improvement", "Improvements"]
+    Increases:
+      comment: "What exactly is increased? By how much?"
+      variants: ["Increase", "Increased", "Increasing"]
+    Reduces:
+      comment: "By how much is something reduced? How is it measured?"
+      variants: ["Reduce", "Reduced", "Reducing", "Decreases", "Decrease", "Decreased"]
+    Enhances:
+      comment: "What is enhanced, and how is it measured?"
+      variants: ["Enhance", "Enhanced", "Enhancement", "Enhancements"]
+    Facilitates:
+      comment: "In what way is something facilitated? No clear actions."
+      variants: ["Facilitate", "Simplifies", "Simplify", "Simplified", "Streamlines", "Streamline", "Streamlined"]
+    Maximizes:
+      comment: "How is something maximized, and what exactly is the goal?"
+      variants: ["Maximize", "Maximized", "Maximises", "Maximise", "Maximised"]
+    Minimizes:
+      comment: "How is something minimized, and to what extent?"
+      variants: ["Minimize", "Minimized", "Minimises", "Minimise", "Minimised"]
+    Boost:
+      comment: "How is an increase achieved and measured?"
+      variants: ["Boosts", "Boosted"]
+    Accelerates:
+      comment: "By which factor? Compared to which baseline?"
+      variants: ["Accelerate", "Accelerated", "Speeds up", "Speed up"]
+    Strengthens:
+      comment: "What is strengthened and how can that be observed?"
+      variants: ["Strengthen", "Promotes", "Promote", "Fosters", "Foster"]
+
+  Comparisons without baseline:
+    Better: "Better than what? By how much?"
+    Faster:
+      comment: "Faster than what? By how much?"
+      variants: ["Quicker"]
+    Higher:
+      comment: "Higher than which reference value? By how much?"
+      variants: ["Greater"]
+    Lower: "Lower than which reference value? By how much?"
+    Larger:
+      comment: "Larger than what? By how much?"
+      variants: ["Bigger"]
+    Smaller: "Smaller than what? By how much?"
+    More: "More than what? How much more?"
+    Less:
+      comment: "Less than what? How much less?"
+      variants: ["Fewer"]
+    Easier:
+      comment: "Easier than what? For whom?"
+      variants: ["Simpler"]
     More reliable: "What does 'more reliable' mean? By how much has reliability improved?"
-    
+    Safer:
+      comment: "Safer than what? Which risks decrease by how much?"
+      variants: ["More secure"]
+    As possible:
+      comment: "No fixed target value - what is the minimum requirement?"
+      variants: ["As much as possible", "As far as possible"]
+    Minimal:
+      comment: "Which concrete value is meant? Minimum of what?"
+      variants: ["Minimally"]
+    Maximal:
+      comment: "Which concrete value is meant? Maximum of what?"
+      variants: ["Maximally"]
+    Significantly:
+      comment: "By how much exactly? A measured value is missing."
+      variants: ["Considerably", "Substantially", "Noticeably", "Markedly", "Greatly", "Dramatically"]
+
+  Vague conditions:
+    As needed:
+      comment: "When is it needed? No clear criteria."
+      variants: ["When needed", "If needed", "Where needed", "As necessary", "If necessary", "When necessary", "Where necessary"]
+    If possible:
+      comment: "What does 'possible' mean? Under what conditions?"
+      variants: ["Where possible", "When possible", "Whenever possible", "Wherever possible"]
+    Where applicable:
+      comment: "When is it 'applicable'? No clear use cases."
+      variants: ["If applicable", "When applicable", "As applicable"]
+    As appropriate:
+      comment: "How is 'appropriate' defined?"
+      variants: ["Where appropriate", "If appropriate", "When appropriate"]
+    As required:
+      comment: "When exactly is it 'required'?"
+      variants: ["If required", "When required", "Where required"]
+    If feasible:
+      comment: "Who judges feasibility? By which criteria?"
+      variants: ["Where feasible", "If practical", "Where practical", "If practicable", "Where practicable"]
+    Generally:
+      comment: "How general? What exceptions exist?"
+      variants: ["In general"]
+    Typically: "How typical is the situation? What applies otherwise?"
+    Usually:
+      comment: "What is the rule? What is the exception?"
+      variants: ["Normally", "Commonly", "Ordinarily", "As a rule"]
+    In most cases:
+      comment: "In which cases not, and what applies then?"
+      variants: ["In many cases", "In some cases", "In certain cases"]
+    Under normal conditions:
+      comment: "What are 'normal' conditions? What applies outside of them?"
+      variants: ["Under normal circumstances", "In normal operation"]
+    Ideally:
+      comment: "What applies if the ideal case does not occur?"
+      variants: ["In the ideal case", "At best"]
+    In exceptional cases:
+      comment: "Which exceptional cases are meant? Who decides?"
+      variants: ["Exceptionally", "In individual cases", "On a case-by-case basis"]
+    Depending on:
+      comment: "What exactly does it depend on, and with what result?"
+      variants: ["Dependent on", "Context-dependent", "Situational"]
+
+  Unclear actors and responsibilities:
+    End-user:
+      comment: "Unclear who the end-user is. Is it an admin, a customer, or someone else?"
+      variants: ["End user", "End-users", "End users"]
+    User:
+      comment: "Which role is meant? Which rights and knowledge does it have?"
+      variants: ["Users"]
+    Customer:
+      comment: "What kind of customer? Internal, external, or someone else?"
+      variants: ["Customers", "Client", "Clients"]
+    Stakeholder:
+      comment: "Which specific stakeholders are meant?"
+      variants: ["Stakeholders", "Interested parties"]
+    Someone:
+      comment: "Who exactly? A role or person must be named."
+      variants: ["Somebody"]
+    Involved parties:
+      comment: "Which persons or roles are involved?"
+      variants: ["Parties involved", "Those involved", "Those affected", "Relevant parties"]
+    Responsible party:
+      comment: "Who is responsible? Name the role or unit."
+      variants: ["Responsible person", "The person responsible", "Person in charge"]
+    The team: "Which team or role exactly?"
+
+  Unclear references:
+    See above:
+      comment: "Where exactly? A reference to a section or identifier is missing."
+      variants: ["See below"]
+    As above:
+      comment: "What exactly is being referred to?"
+      variants: ["As mentioned above", "As described above", "As stated above", "As before"]
+    Above-mentioned:
+      comment: "Which element exactly? A unique identifier is missing."
+      variants: ["Above mentioned", "Aforementioned", "Aforesaid", "The above"]
+    As mentioned:
+      comment: "Where was it mentioned? The reference cannot be traced."
+      variants: ["As mentioned earlier", "As previously mentioned", "As already mentioned", "As described"]
+    As discussed:
+      comment: "When and with whom? The result is not documented."
+      variants: ["As agreed", "As agreed upon"]
+    As usual:
+      comment: "What is usual? For whom?"
+      variants: ["As always"]
+    Analogous to:
+      comment: "Which properties are adopted and which are not?"
+      variants: ["Analogously", "Likewise", "Similarly"]
+    The former:
+      comment: "Which element exactly? Name it explicitly."
+      variants: ["The latter"]
+
+  Placeholders and open points:
+    TBD:
+      comment: "Open point - content, owner and due date are missing."
+      variants: ["TBC", "TBA", "To be determined", "To be defined", "To be decided", "To be confirmed", "To be announced"]
+    TODO:
+      comment: "Unfinished task in the document."
+      variants: ["FIXME", "XXX"]
+    Open issue:
+      comment: "Who resolves it by when?"
+      variants: ["Open issues", "Open point", "Open points", "To be clarified"]
+    Not yet defined:
+      comment: "Who defines it by when?"
+      variants: ["Not yet specified", "Not yet decided", "Not yet known"]
+    Pending:
+      comment: "Waiting for what, from whom, until when?"
+      variants: ["Work in progress", "Will be added later"]
+    Placeholder:
+      comment: "The final content is missing."
+      variants: ["Lorem ipsum"]
+
+  Buzzwords without technical meaning:
+    State-of-the-art:
+      comment: "What does this mean? Which standard is being referenced?"
+      variants: ["State of the art"]
+    Cutting-edge:
+      comment: "Unclear what this specifically refers to. What is the purpose or benefit?"
+      variants: ["Cutting edge", "Leading-edge", "Bleeding-edge", "High-tech"]
+    Robust:
+      comment: "What does 'robust' mean? How is robustness measured or demonstrated?"
+      variants: ["Robustly"]
+    Innovative:
+      comment: "Lacks a clear definition of innovation; often used as a marketing term."
+      variants: ["Revolutionary", "Groundbreaking", "Disruptive"]
+    Modern:
+      comment: "Modern measured by what? Which technology or version?"
+      variants: ["Up-to-date", "Contemporary"]
+    Future-proof:
+      comment: "Against which future requirements? For which period?"
+      variants: ["Future proof", "Future-ready"]
+    Best practice:
+      comment: "Which practice exactly? From which source?"
+      variants: ["Best practices", "Industry standard", "Industry-standard"]
+    Seamless:
+      comment: "Which interfaces and transitions are meant?"
+      variants: ["Seamlessly", "Frictionless"]
+    Intelligent:
+      comment: "Which logic or method is behind it?"
+      variants: ["Smart", "Intelligently"]
+    Holistic:
+      comment: "Which aspects are concretely covered?"
+      variants: ["Holistically", "End-to-end"]
+    World-class:
+      comment: "By which benchmark? Compared to what?"
+      variants: ["Best-in-class", "Best in class", "Best-of-breed", "Industry-leading", "Enterprise-grade", "First-class"]
+    Next-generation:
+      comment: "What distinguishes it technically from the current generation?"
+      variants: ["Next generation", "Next-gen"]
+    Synergy:
+      comment: "Which concrete, measurable benefit arises?"
+      variants: ["Synergies", "Leverage", "Leverages"]
+
+  Unclear behavior description:
+    Responds appropriately:
+      comment: "What does 'appropriate' response mean? No clear definition."
+      variants: ["Respond appropriately", "Appropriate response", "Reacts appropriately"]
+    Fails gracefully:
+      comment: "What does 'graceful failure' mean? What happens when a system fails?"
+      variants: ["Fail gracefully", "Graceful degradation", "Gracefully", "Fault-tolerant", "Fault tolerant"]
+    Behaves correctly:
+      comment: "How is correctness defined? No concrete definition for correct behavior."
+      variants: ["Behave correctly", "Works correctly", "Works properly", "Functions correctly", "Functions properly"]
+    Correctly:
+      comment: "Correct according to which specification or criterion?"
+      variants: ["Correct", "Properly", "Error-free"]
+    As expected:
+      comment: "Which expectation is meant? Where is it recorded?"
+      variants: ["As intended", "As desired"]
+    Smoothly:
+      comment: "Which disturbances may occur and to what extent?"
+      variants: ["Smooth", "Without problems", "Without issues", "Without any problems", "Trouble-free"]
+
+  Non-measurable success factors:
+    Improved performance:
+      comment: "What does 'improved performance' mean? What metrics are used?"
+      variants: ["Better performance", "Good performance", "Increased performance"]
+    Better security:
+      comment: "How is 'better security' measured? What threats are mitigated?"
+      variants: ["Improved security", "High security", "Higher security"]
+    High quality:
+      comment: "Which quality attributes and limits apply?"
+      variants: ["Higher quality", "Better quality"]
+    High availability:
+      comment: "Which availability in percent over which period?"
+      variants: ["Highly available"]
+    Short response time:
+      comment: "Which response time under which load and for what share of requests?"
+      variants: ["Short response times", "Fast response time", "Fast response times", "Low latency", "Short loading times"]
+    High reliability:
+      comment: "Which failure rate or MTBF is required?"
+      variants: ["Higher reliability", "Improved reliability"]
+    High user acceptance:
+      comment: "How is acceptance measured? Which target value applies?"
+      variants: ["High customer satisfaction", "Improved usability"]
+
   Vague statements about usability:
-    User-friendly: "What exactly does 'user-friendly' mean? Which features?"
-    Intuitive interface: "How is 'intuitive' defined?"
-    Easy to use: "No clear criteria for measuring simplicity."
+    User-friendly:
+      comment: "What exactly does 'user-friendly' mean? For whom and measured by what?"
+      variants: ["User friendly", "Easy-to-use"]
+    Intuitive:
+      comment: "How is 'intuitive' defined? For which user group?"
+      variants: ["Intuitively", "Intuitive interface"]
+    Easy to use:
+      comment: "No clear criteria for measuring simplicity."
+      variants: ["Simple to use", "Easy to operate"]
+    Self-explanatory:
+      comment: "For whom? Without which prior knowledge?"
+      variants: ["Self-explaining"]
+    Easy to understand:
+      comment: "For which audience? How is comprehensibility tested?"
+      variants: ["Easy to learn", "Easily understandable"]
+    Clearly arranged:
+      comment: "Which design rules define this?"
+      variants: ["Well-structured", "Well structured", "Well-organized"]
+    Convenient:
+      comment: "By what is convenience measured?"
+      variants: ["Comfortable", "Conveniently"]
+    Appealing:
+      comment: "A matter of taste - which design guidelines apply?"
+      variants: ["Attractive", "Pleasant", "Look and feel", "Look-and-feel"]
+    Ergonomic:
+      comment: "According to which standard or criterion?"
+      variants: ["Ergonomically"]

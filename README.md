@@ -1,30 +1,135 @@
 # Weak-Words Analysis Tool
 
-Das **Weak-Words Analysis Tool** ist ein Python-Tool zur automatisierten Analyse und Markierung von schwachen Begriffen (Weak-Words) in PDF-Dokumenten. Es hebt unklare oder vage Formulierungen hervor, um die Lesbarkeit und Klarheit von Dokumenten zu verbessern.
+Das **Weak-Words Analysis Tool** ist ein Python-Tool zur automatisierten Analyse und Markierung von schwachen Begriffen (Weak-Words) in PDF-Dokumenten. Es hebt unklare oder vage Formulierungen hervor, um die Lesbarkeit und Klarheit von Dokumenten – etwa Anforderungen, Spezifikationen oder Angeboten – zu verbessern.
 
 ---
 
 ## 📜 Funktionsübersicht
 
-- **Mehrsprachige Unterstützung**: Schwache Begriffe können auf Deutsch und Englisch analysiert werden.
-- **Automatisches Markieren**: Schwache Begriffe werden im PDF hervorgehoben.
-- **Zusammenfassung**: Die Ergebnisse werden in einer separaten PDF-Datei zusammengefasst.
-- **Einfache Erweiterbarkeit**: Die Liste der Weak-Words kann in einer YAML-Datei angepasst werden.
-- **Benutzerfreundlichkeit**: Mit einer grafischen Benutzeroberfläche (GUI) einfach zu bedienen.
+- **Mehrsprachige Unterstützung**: Schwache Begriffe werden auf Deutsch und Englisch erkannt (zusammen rund 470 Begriffe mit über 1.700 Schreibweisen in 20 Kategorien je Sprache).
+- **Automatisches Markieren**: Fundstellen werden im PDF hervorgehoben; jede Markierung trägt den erklärenden Kommentar des Begriffs.
+- **Zusammenfassung**: Die Ergebnisse werden je Kategorie und Begriff in einer separaten PDF-Datei aufgelistet.
+- **Präzise Treffer**: Es zählen nur ganze Wörter (kein Treffer für „oft“ in „Software“), der längste Begriff gewinnt („Einfach zu bedienen“ vor „Einfach“), und jede Textstelle wird genau einmal gezählt.
+- **Einfache Erweiterbarkeit**: Die Liste der Weak-Words liegt in einer YAML-Datei und kann um Begriffe, Varianten und Sprachen ergänzt werden.
 
 ---
 
 ## ⚙️ Voraussetzungen
 
-- Python 3.7 oder höher
-- Die folgenden Python-Pakete (in `requirements.txt` definiert):
-  - `pymupdf` (für die PDF-Verarbeitung)
-  - `pyyaml` (für das Laden der Weak-Words)
+- Python 3.11 oder höher
+- Die Python-Pakete aus `requirements.txt`:
+  - `pymupdf` (PDF-Verarbeitung)
+  - `pyyaml` (Laden der Weak-Words)
 
-Installieren Sie die Abhängigkeiten mit:
 ```bash
 pip install -r requirements.txt
 ```
+
+---
+
+## 🚀 Verwendung
+
+PDF-Dateien in `data/input` ablegen und im Projektordner ausführen:
+
+```bash
+python -m weakwords
+```
+
+Je Eingabedatei entstehen in `data/output`:
+
+- `<name>_weak_words_marked.pdf` – das Dokument mit markierten Weak-Words
+- `<name>_weak_words_findings_<sprachen>.pdf` – die Zusammenfassung
+
+Optionen:
+
+| Option | Bedeutung | Standard |
+| --- | --- | --- |
+| `-i`, `--input-dir` | Ordner mit den PDFs | `data/input` |
+| `-o`, `--output-dir` | Ordner für die Ergebnisse | `data/output` |
+| `-l`, `--languages` | Sprachen der Weak-Words-Liste | `english deutsch` |
+| `-w`, `--weak-words-file` | eigene YAML-Datei mit Weak-Words | `weakwords/weak_words.yaml` |
+| `--no-marking` | nur zählen, kein markiertes PDF erzeugen | aus |
+| `--log-file` | Protokoll zusätzlich in eine Datei schreiben | aus |
+| `-v`, `--verbose` | ausführliche Ausgabe | aus |
+
+Beispiel – nur deutsche Begriffe, eigener Ordner:
+
+```bash
+python -m weakwords -i angebote -o ergebnis -l deutsch
+```
+
+Der Exit-Code ist `0`, wenn alle Dateien verarbeitet wurden, sonst `1`.
+
+---
+
+## 🗂️ Weak-Words anpassen
+
+Die Begriffe stehen in [`weakwords/weak_words.yaml`](weakwords/weak_words.yaml):
+
+```yaml
+deutsch:
+  Vage Bedingungen:
+    Bei Bedarf: "Wann wird es benötigt? Keine klaren Kriterien."
+    In der Regel:
+      comment: "Welche Ausnahmen gibt es und was gilt dann?"
+      variants: ["i. d. R.", "i.d.R."]
+```
+
+- Ein Begriff ist entweder direkt mit seinem Kommentar oder mit `comment` und `variants` angegeben.
+- `variants` nimmt flektierte Formen, Abkürzungen und Synonyme auf; Treffer werden unter dem Begriff gezählt.
+- Die Suche ignoriert Groß-/Kleinschreibung und Zeilenumbrüche innerhalb mehrteiliger Begriffe.
+- Jede Schreibweise darf je Sprache nur einmal vorkommen. Kommt sie in mehreren geladenen Sprachen vor (z. B. „Robust“), zählt sie für die zuerst genannte Sprache.
+
+Kategorien (deutsch; die englische Liste ist analog aufgebaut):
+
+| Kategorie | Beispiele |
+| --- | --- |
+| Unbestimmte Zeit- und Häufigkeitsangaben | oft, zeitnah, so bald wie möglich |
+| Ungefähre Angaben | circa, nahezu, bis zu |
+| Unklare Funktionsbeschreibung | unterstützt, ermöglicht, sicherstellen |
+| Unverbindliche Modalverben und Wahrscheinlichkeiten | könnte, sollte, gegebenenfalls |
+| Fehlende Verbindlichkeit | beabsichtigt, angestrebt, nach Möglichkeit |
+| Unbestimmte Qualifikatoren und Aufzählungen | usw., zum Beispiel, angemessen |
+| Unbestimmte Mengenangaben | einige, mehrere, größtenteils |
+| Universalquantoren und absolute Aussagen | alle, immer, nie |
+| Subjektive Bewertungen | schnell, einfach, zuverlässig |
+| Abschwächungen, Füllwörter und Verstärker | relativ, eigentlich, sehr |
+| Verallgemeinerte oder undefinierte Ergebnisse | verbessert, reduziert, steigert |
+| Vergleiche ohne Bezugsgröße | besser, schneller, möglichst |
+| Vage Bedingungen | bei Bedarf, in der Regel, im Idealfall |
+| Unklare Akteure und Verantwortlichkeiten | man, Benutzer, Stakeholder |
+| Unklare Verweise | siehe oben, wie besprochen |
+| Platzhalter und offene Punkte | TBD, TODO, noch offen |
+| Schlagwörter ohne technische Aussage | innovativ, nahtlos, State-of-the-art |
+| Unklare Verhaltensbeschreibung | korrekt, wie erwartet, reibungslos |
+| Nicht messbare Erfolgsfaktoren | hohe Verfügbarkeit, kurze Antwortzeiten |
+| Schwache Aussagen über Benutzerfreundlichkeit | benutzerfreundlich, intuitiv |
+
+---
+
+## 🧪 Entwicklung
+
+```bash
+pip install -r requirements-dev.txt
+```
+
+| Aufgabe | Befehl |
+| --- | --- |
+| Tests mit Coverage (100 % Zeilen und Zweige sind Pflicht) | `pytest` |
+| Linter | `ruff check .` |
+| Formatierung | `ruff format .` |
+| SBOM neu erzeugen | `./scripts/generate_sbom.sh` |
+
+Die Tests prüfen auch die mitgelieferte YAML-Datei (keine doppelten Begriffe, nur darstellbare Zeichen) und ob die SBOM zu `requirements.txt` passt. Dieselben Schritte laufen in GitHub Actions (`.github/workflows/ci.yml`).
+
+---
+
+## 📦 SBOM
+
+Unter [`sbom/weakwords.cdx.json`](sbom/weakwords.cdx.json) liegt eine Software Bill of Materials im Format **CycloneDX 1.7** (JSON). Sie beschreibt die Laufzeit-Abhängigkeiten aus `requirements.txt` einschließlich aller transitiven Pakete, ihrer Lizenzen und Abhängigkeitsbeziehungen. Nach jeder Änderung an `requirements.txt` oder der Projektversion muss sie mit `./scripts/generate_sbom.sh` neu erzeugt werden.
+
+---
+
 ## Lizenzhinweis
 
 Dieses Projekt verwendet das Modul [PyMuPDF](https://pymupdf.readthedocs.io/), das unter der [GNU Affero General Public License (AGPL)](https://www.gnu.org/licenses/agpl-3.0.de.html) lizenziert ist. Durch die Nutzung dieses Moduls unterliegt auch dieses Projekt den Bestimmungen der AGPL. Bitte beachten Sie die Lizenzbedingungen für weitere Informationen.
