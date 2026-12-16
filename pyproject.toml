@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "weakwords"
+version = "2.0.0"
+description = "Findet und markiert schwache Begriffe (Weak-Words) in PDF-Dokumenten."
+readme = "README.md"
+license = "AGPL-3.0-only"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = ["pymupdf>=1.24.3", "pyyaml>=6.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6", "cyclonedx-bom>=7.3"]
+
+[project.scripts]
+weakwords = "weakwords.cli:main"
+
+[project.urls]
+Repository = "https://github.com/chrisoel/WeakWords"
+
+[tool.setuptools]
+packages = ["weakwords"]
+
+[tool.setuptools.package-data]
+weakwords = ["weak_words.yaml"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "C4", "PTH", "RUF", "PL"]
+ignore = ["PLR2004"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["PLR0913"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--cov --cov-report=term-missing"
+
+[tool.coverage.run]
+source = ["weakwords"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 100
+show_missing = true

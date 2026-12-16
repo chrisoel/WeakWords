@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - name: Linter
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: Tests (Coverage muss 100 % betragen)
+        run: pytest
+
+  sbom:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - name: SBOM erzeugen (CycloneDX 1.7)
+        run: ./scripts/generate_sbom.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: sbom/weakwords.cdx.json
