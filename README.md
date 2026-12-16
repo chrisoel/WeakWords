@@ -1,5 +1,8 @@
 # Weak-Words Analysis Tool
 
+[![CI](https://github.com/chrisoel/WeakWords/actions/workflows/ci.yml/badge.svg)](https://github.com/chrisoel/WeakWords/actions/workflows/ci.yml)
+[![Coverage](https://img.shields.io/badge/Coverage-100%25-brightgreen)](pyproject.toml)
+
 Das **Weak-Words Analysis Tool** ist ein Python-Tool zur automatisierten Analyse und Markierung von schwachen Begriffen (Weak-Words) in PDF-Dokumenten. Es hebt unklare oder vage Formulierungen hervor, um die Lesbarkeit und Klarheit von Dokumenten – etwa Anforderungen, Spezifikationen oder Angeboten – zu verbessern.
 
 ---
@@ -120,7 +123,7 @@ pip install -r requirements-dev.txt
 | Formatierung | `ruff format .` |
 | SBOM neu erzeugen | `./scripts/generate_sbom.sh` |
 
-Die Tests prüfen auch die mitgelieferte YAML-Datei (keine doppelten Begriffe, nur darstellbare Zeichen) und ob die SBOM zu `requirements.txt` passt. Dieselben Schritte laufen in GitHub Actions (`.github/workflows/ci.yml`).
+Die Tests prüfen auch die mitgelieferte YAML-Datei (keine doppelten Begriffe, nur darstellbare Zeichen) und ob die SBOM zu `requirements.txt` passt. Dieselben Schritte laufen in GitHub Actions (`.github/workflows/ci.yml`). Die Coverage-Tabelle jedes Laufs steht dort in der Job-Zusammenfassung. Das Coverage-Badge oben ist ein fester Wert: Er gilt, weil `fail_under = 100` in `pyproject.toml` die CI bei geringerer Abdeckung fehlschlagen lässt, und muss angepasst werden, falls diese Schwelle geändert wird.
 
 ---
 
