@@ -9,7 +9,7 @@ description = "Findet und markiert schwache Begriffe (Weak-Words) in PDF-Dokumen
 readme = "README.md"
 license = "AGPL-3.0-only"
 license-files = ["LICENSE"]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = ["pymupdf>=1.24.3", "pyyaml>=6.0"]
 
 [project.optional-dependencies]
@@ -29,7 +29,7 @@ weakwords = ["weak_words.yaml"]
 
 [tool.ruff]
 line-length = 100
-target-version = "py310"
+target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "C4", "PTH", "RUF", "PL"]

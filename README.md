@@ -16,7 +16,7 @@ Das **Weak-Words Analysis Tool** ist ein Python-Tool zur automatisierten Analyse
 
 ## ⚙️ Voraussetzungen
 
-- Python 3.10 oder höher
+- Python 3.11 oder höher
 - Die Python-Pakete aus `requirements.txt`:
   - `pymupdf` (PDF-Verarbeitung)
   - `pyyaml` (Laden der Weak-Words)
