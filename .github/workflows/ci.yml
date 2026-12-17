@@ -48,9 +48,12 @@ jobs:
         run: pytest -m mengengeruest --no-cov --durations=0
 
   programmdatei:
-    # Prüft bei jedem Push, dass die Programmdatei baut und startet; die
-    # Release-Dateien baut .github/workflows/release.yml.
-    runs-on: ubuntu-latest
+    # Prüft bei jedem Push, dass die Programmdatei auf allen drei Systemen baut
+    # und startet; die Release-Dateien baut .github/workflows/release.yml.
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -59,9 +62,21 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt pyinstaller==6.22.3
       - run: python scripts/build_executable.py
-      - name: Startet die Oberfläche
+      - name: Startet die Oberfläche (läuft 15 s ohne Absturz)
+        shell: bash
         run: |
-          xvfb-run -a timeout 10 dist/WeakWords || test $? -eq 124
+          case "$RUNNER_OS" in
+            Windows) program=dist/WeakWords.exe ;;
+            macOS) program=dist/WeakWords.app/Contents/MacOS/WeakWords ;;
+            *) program="xvfb-run -a dist/WeakWords" ;;
+          esac
+          $program &
+          pid=$!
+          sleep 15
+          if ! kill -0 "$pid" 2>/dev/null; then
+            wait "$pid"; echo "Programm ist beendet (Exit-Code $?)"; exit 1
+          fi
+          kill "$pid" || true
 
   sbom:
     runs-on: ubuntu-latest

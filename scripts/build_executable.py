@@ -26,7 +26,8 @@ def main() -> None:
             "--windowed",  # kein Konsolenfenster
             # macOS: .app-Bundle statt einer Datei, sonst startet sie sehr langsam.
             "--onedir" if sys.platform == "darwin" else "--onefile",
-            f"--add-data={ROOT / 'weakwords' / 'weak_words.yaml'}{os.pathsep}weakwords",  # Wortliste
+            # Wortliste und pyproject.toml (für die Version) mitliefern
+            f"--add-data={ROOT / 'weakwords' / 'weak_words.yaml'}{os.pathsep}weakwords",
             "--collect-all=pypdfium2_raw",  # PDFium-Bibliothek
             f"--add-data={ROOT / 'pyproject.toml'}{os.pathsep}.",
             "--noconfirm",
