@@ -175,3 +175,5 @@ cython_debug/
 *.log.*
 
 .DS_Store
+# Ergebnisse der Analyse (werden bei jedem Lauf neu erzeugt)
+data/output/

@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/chrisoel/WeakWords/actions/workflows/ci.yml/badge.svg)](https://github.com/chrisoel/WeakWords/actions/workflows/ci.yml)
 [![Coverage](https://img.shields.io/badge/Coverage-100%25-brightgreen)](pyproject.toml)
+[![Typprüfung](https://img.shields.io/badge/mypy-strict-blue)](pyproject.toml)
 
 Das **Weak-Words Analysis Tool** ist ein Python-Tool zur automatisierten Analyse und Markierung von schwachen Begriffen (Weak-Words) in PDF-Dokumenten. Es hebt unklare oder vage Formulierungen hervor, um die Lesbarkeit und Klarheit von Dokumenten – etwa Anforderungen, Spezifikationen oder Angeboten – zu verbessern.
 
@@ -11,14 +12,33 @@ Das **Weak-Words Analysis Tool** ist ein Python-Tool zur automatisierten Analyse
 
 - **Mehrsprachige Unterstützung**: Schwache Begriffe werden auf Deutsch und Englisch erkannt (zusammen rund 470 Begriffe mit über 1.700 Schreibweisen in 20 Kategorien je Sprache).
 - **Automatisches Markieren**: Fundstellen werden im PDF hervorgehoben; jede Markierung trägt den erklärenden Kommentar des Begriffs.
-- **Zusammenfassung**: Die Ergebnisse werden je Kategorie und Begriff in einer separaten PDF-Datei aufgelistet.
+- **Zusammenfassung**: Die Ergebnisse werden je Kategorie und Begriff in einer separaten PDF-Datei aufgelistet – auf Deutsch oder Englisch.
+- **Oberfläche oder Kommandozeile**: Eine Programmdatei mit Fenster für Windows, macOS und Linux, ohne Python-Installation; für Automatisierung die Kommandozeile.
 - **Präzise Treffer**: Es zählen nur ganze Wörter (kein Treffer für „oft“ in „Software“), der längste Begriff gewinnt („Einfach zu bedienen“ vor „Einfach“), und jede Textstelle wird genau einmal gezählt.
 - **Umlaute in jeder Schreibweise**: „häufig“ wird auch als „haeufig“ oder „HAEUFIG“ erkannt, „größer“ auch als „groesser“, „grösser“ oder „GRÖSSER“.
 - **Einfache Erweiterbarkeit**: Die Liste der Weak-Words liegt in einer YAML-Datei und kann um Begriffe, Varianten und Sprachen ergänzt werden.
 
 ---
 
-## ⚙️ Voraussetzungen
+## 🖥️ Programm mit Oberfläche (ohne Python)
+
+Unter [Releases](https://github.com/chrisoel/WeakWords/releases) liegen fertige Programmdateien:
+
+| System | Datei | Start |
+| --- | --- | --- |
+| Windows | `WeakWords-windows.zip` | entpacken, `WeakWords.exe` doppelklicken |
+| macOS | `WeakWords-macos.zip` | entpacken, `WeakWords.app` per Rechtsklick → „Öffnen“ (beim ersten Start) |
+| Linux | `WeakWords-linux.tar.gz` | entpacken, `./WeakWords` |
+
+Im Fenster PDF-Dateien oder einen Ordner hinzufügen, Sprachen wählen und **Analyse starten**. Die Ergebnisse landen standardmäßig im Unterordner `weak_words_ergebnisse` neben den PDFs; **Ausgabeordner öffnen** zeigt sie an.
+
+Die Programmdateien sind nicht signiert. Windows SmartScreen und macOS Gatekeeper warnen deshalb beim ersten Start („Weitere Informationen“ → „Trotzdem ausführen“ bzw. Rechtsklick → „Öffnen“).
+
+Mit installiertem Python startet dieselbe Oberfläche über `python -m weakwords.gui` (bzw. `weakwords-gui` nach `pip install .`).
+
+---
+
+## ⚙️ Voraussetzungen (Kommandozeile)
 
 - Python 3.11 oder höher
 - Die Python-Pakete aus `requirements.txt`:
@@ -53,6 +73,7 @@ Optionen:
 | `-i`, `--input-dir` | Ordner mit den PDFs | `data/input` |
 | `-o`, `--output-dir` | Ordner für die Ergebnisse | `data/output` |
 | `-l`, `--languages` | Sprachen der Weak-Words-Liste | `english deutsch` |
+| `-r`, `--report-language` | Sprache der Zusammenfassung (`deutsch`, `english`) | `deutsch`, wenn deutsche Weak-Words geprüft werden, sonst `english` |
 | `-w`, `--weak-words-file` | eigene YAML-Datei mit Weak-Words | `weakwords/weak_words.yaml` |
 | `--no-marking` | nur zählen, kein markiertes PDF erzeugen | aus |
 | `--log-file` | Protokoll zusätzlich in eine Datei schreiben | aus |
@@ -63,6 +84,14 @@ Beispiel – nur deutsche Begriffe, eigener Ordner:
 ```bash
 python -m weakwords -i angebote -o ergebnis -l deutsch
 ```
+
+Beispiel – englisches Dokument mit englischer Zusammenfassung:
+
+```bash
+python -m weakwords -l english
+```
+
+Im Ordner `data/input` liegen zwei Beispiele: `testdatei_a.pdf` (deutsch) und `testdatei_englisch.pdf` (englisch, mit deutschen Begriffen ohne Umlaute). Die Ergebnisse in `data/output` werden nicht versioniert.
 
 Der Exit-Code ist `0`, wenn alle Dateien verarbeitet wurden, sonst `1`.
 
@@ -85,7 +114,7 @@ deutsch:
 - `variants` nimmt flektierte Formen, Abkürzungen und Synonyme auf; Treffer werden unter dem Begriff gezählt.
 - Die Suche ignoriert Groß-/Kleinschreibung und Zeilenumbrüche innerhalb mehrteiliger Begriffe.
 - Umlaute und „ß“ müssen nur einmal eingetragen werden: Die Ersatzschreibungen („ae“, „oe“, „ue“, „ss“) werden automatisch erkannt und demselben Begriff zugeordnet.
-- Jede Schreibweise darf je Sprache nur einmal vorkommen. Kommt sie in mehreren geladenen Sprachen vor (z. B. „Robust“), zählt sie für die zuerst genannte Sprache.
+- Jede Schreibweise darf je Sprache nur einmal vorkommen; sonst bricht das Laden mit einer Meldung ab, die beide Begriffe nennt. Kommt sie in mehreren geladenen Sprachen vor (z. B. „Robust“), zählt sie für die zuerst genannte Sprache.
 
 Kategorien (deutsch; die englische Liste ist analog aufgebaut):
 
@@ -116,20 +145,26 @@ Kategorien (deutsch; die englische Liste ist analog aufgebaut):
 
 ## 🧪 Entwicklung
 
+Wie man Begriffe ergänzt, Abhängigkeiten aktualisiert und ein Release erstellt, steht in [CONTRIBUTING.md](CONTRIBUTING.md); Änderungen in [CHANGELOG.md](CHANGELOG.md).
+
 ```bash
 pip install -r requirements-dev.txt
+pre-commit install
 ```
 
 | Aufgabe | Befehl |
 | --- | --- |
-| Tests mit Coverage (100 % Zeilen und Zweige sind Pflicht) | `pytest` |
+| Tests mit Coverage (100 % Zeilen und Zweige sind Pflicht) | `pytest` (ohne Bildschirm: `xvfb-run -a pytest`) |
 | Linter | `ruff check .` |
 | Formatierung | `ruff format .` |
+| Typprüfung (strict) | `mypy` |
+| Alle Prüfungen vor dem Commit | `pre-commit run --all-files` |
+| Programmdatei bauen | `pip install pyinstaller && python scripts/build_executable.py` |
 | SBOM neu erzeugen | `./scripts/generate_sbom.sh` |
 | Performance messen | `python scripts/benchmark.py [Seitenzahlen ...]` |
 | Mengengerüst-Tests (Höchstmengen, ~1 Minute) | `pytest -m mengengeruest --no-cov` |
 
-Die Tests prüfen auch die mitgelieferte YAML-Datei (keine doppelten Begriffe, nur darstellbare Zeichen) und ob die SBOM zu `requirements.txt` passt. Dieselben Schritte laufen in GitHub Actions (`.github/workflows/ci.yml`). Die Coverage-Tabelle jedes Laufs steht dort in der Job-Zusammenfassung. Das Coverage-Badge oben ist ein fester Wert: Er gilt, weil `fail_under = 100` in `pyproject.toml` die CI bei geringerer Abdeckung fehlschlagen lässt, und muss angepasst werden, falls diese Schwelle geändert wird.
+Die Tests der Oberfläche brauchen tkinter (bei Python von python.org dabei; unter Linux ggf. Paket `python3-tk`). Die Tests prüfen auch die mitgelieferte YAML-Datei (keine doppelten Begriffe, nur darstellbare Zeichen), ob die SBOM zu `requirements.txt` passt und ob `requirements*.txt` genau die in `pyproject.toml` erlaubten Abhängigkeiten pinnen. Die Version steht nur in `pyproject.toml`. Dieselben Schritte laufen in GitHub Actions (`.github/workflows/ci.yml`). Die Coverage-Tabelle jedes Laufs steht dort in der Job-Zusammenfassung. Das Coverage-Badge oben ist ein fester Wert: Er gilt, weil `fail_under = 100` in `pyproject.toml` die CI bei geringerer Abdeckung fehlschlagen lässt, und muss angepasst werden, falls diese Schwelle geändert wird.
 
 ---
 
@@ -170,7 +205,7 @@ Größter Speicherverbraucher sind die Markierungen: pikepdf hält sie bis zum S
 
 ## 📦 SBOM
 
-Unter [`sbom/weakwords.cdx.json`](sbom/weakwords.cdx.json) liegt eine Software Bill of Materials im Format **CycloneDX 1.7** (JSON). Sie beschreibt die Laufzeit-Abhängigkeiten aus `requirements.txt` einschließlich aller transitiven Pakete, ihrer Lizenzen und Abhängigkeitsbeziehungen. Nach jeder Änderung an `requirements.txt` oder der Projektversion muss sie mit `./scripts/generate_sbom.sh` neu erzeugt werden.
+Unter [`sbom/weakwords.cdx.json`](sbom/weakwords.cdx.json) liegt eine Software Bill of Materials im Format **CycloneDX 1.7** (JSON). Sie beschreibt die Laufzeit-Abhängigkeiten aus `requirements.txt` einschließlich aller transitiven Pakete, ihrer Lizenzen und Abhängigkeitsbeziehungen. Nach jeder Änderung an `requirements.txt` oder der Projektversion muss sie mit `./scripts/generate_sbom.sh` neu erzeugt werden; ein Test schlägt sonst fehl. Jedes Release enthält die SBOM zusätzlich als Datei.
 
 ---
 
@@ -190,3 +225,5 @@ Die Laufzeit-Abhängigkeiten stehen unter permissiven Lizenzen:
 | PyYAML | MIT |
 
 Die MPL-2.0 von pikepdf gilt nur für Änderungen an pikepdf selbst, nicht für Code, der pikepdf verwendet. Die vollständige Liste aller Pakete samt Lizenzen enthält die SBOM.
+
+Die Programmdateien enthalten zusätzlich den Python-Interpreter (PSF-Lizenz), Tcl/Tk (BSD-artig) und den Startcode von PyInstaller (GPL-2.0 mit ausdrücklicher Ausnahme für so gebaute Programme); keine davon schränkt die MIT-Lizenz dieses Projekts ein.

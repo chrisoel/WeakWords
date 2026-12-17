@@ -1,0 +1,108 @@
+name: Release
+
+# Baut beim Veröffentlichen eines Releases (oder Pushen eines Tags v*) die
+# Programmdateien für Windows, macOS und Linux, das Python-Paket und die SBOM
+# und hängt alles an das GitHub-Release. Fehlt das Release, wird es mit dem
+# passenden Abschnitt aus CHANGELOG.md angelegt.
+
+on:
+  release:
+    types: [published]
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag, zu dem die Dateien gebaut werden (z. B. v3.2)"
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  TAG: ${{ inputs.tag || github.event.release.tag_name || github.ref_name }}
+
+jobs:
+  programmdatei:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            asset: WeakWords-windows.zip
+          - os: macos-latest
+            asset: WeakWords-macos.zip
+          - os: ubuntu-latest
+            asset: WeakWords-linux.tar.gz
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt pyinstaller==6.22.3
+      - run: python scripts/build_executable.py
+      - name: Packen
+        shell: bash
+        run: |
+          cd dist
+          case "${{ matrix.asset }}" in
+            *windows*) 7z a "../${{ matrix.asset }}" WeakWords.exe ;;
+            *macos*) ditto -c -k --keepParent WeakWords.app "../${{ matrix.asset }}" ;;
+            *) tar -czf "../${{ matrix.asset }}" WeakWords ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: ${{ matrix.asset }}
+
+  paket:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements-dev.txt build
+      - name: Version muss zum Tag passen
+        run: test "v$(python -c 'import weakwords; print(weakwords.__version__)')" = "$TAG"
+      - run: python -m build
+      - run: ./scripts/generate_sbom.sh && cp sbom/weakwords.cdx.json dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paket
+          path: dist/*
+
+  veroeffentlichen:
+    needs: [programmdatei, paket]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/download-artifact@v4
+        with:
+          path: assets
+          merge-multiple: true
+      - name: Release anlegen oder ergänzen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view "$TAG" > /dev/null 2>&1; then
+            version="${TAG#v}"
+            # Abschnitt "## [<version>]" bis zum nächsten "## [" aus CHANGELOG.md
+            awk -v v="$version" '
+              index($0, "## [" v "]") == 1 { found = 1; next }
+              found && /^## \[/ { exit }
+              found { print }
+            ' CHANGELOG.md > notes.md
+            gh release create "$TAG" --title "Version $version" --notes-file notes.md
+          fi
+          gh release upload "$TAG" assets/* --clobber

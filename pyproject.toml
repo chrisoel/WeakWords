@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "weakwords"
-version = "3.1"
+version = "3.2"
 description = "Findet und markiert schwache Begriffe (Weak-Words) in PDF-Dokumenten."
 readme = "README.md"
 license = "MIT"
@@ -18,10 +18,21 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6", "cyclonedx-bom>=7.3"]
+dev = [
+    "pytest>=8",
+    "pytest-cov>=5",
+    "ruff>=0.6",
+    "mypy>=1.10",
+    "types-PyYAML>=6.0",
+    "pre-commit>=3.5",
+    "cyclonedx-bom>=7.3",
+]
 
 [project.scripts]
 weakwords = "weakwords.cli:main"
+
+[project.gui-scripts]
+weakwords-gui = "weakwords.gui:main"
 
 [project.urls]
 Repository = "https://github.com/chrisoel/WeakWords"
@@ -58,3 +69,14 @@ branch = true
 [tool.coverage.report]
 fail_under = 100
 show_missing = true
+
+[tool.mypy]
+python_version = "3.11"
+files = ["weakwords"]
+strict = true
+warn_unreachable = true
+
+[[tool.mypy.overrides]]
+# reportlab und pypdfium2 bringen keine Typinformationen mit.
+module = ["reportlab.*", "pypdfium2.*"]
+ignore_missing_imports = true

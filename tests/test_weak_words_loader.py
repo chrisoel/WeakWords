@@ -2,7 +2,7 @@ import logging
 
 import pytest
 
-from weakwords.weak_words_loader import WeakWord, load_weak_words, normalize
+from weakwords.weak_words_loader import WeakWord, load_weak_words, normalize, read_languages
 
 
 def write_yaml(tmp_path, content):
@@ -81,9 +81,7 @@ deutsch:
     Usw.:
       comment: "Was noch?"
       variants: ["etc.", "usf."]
-    Etc.:
-      comment: "Was noch?"
-      variants: ["Und so weiter"]
+    Und so weiter: "Was noch?"
 """,
     )
     with caplog.at_level(logging.DEBUG, logger="weakwords"):
@@ -91,9 +89,39 @@ deutsch:
 
     assert result["Schlagwörter"] == [
         WeakWord("Usw.", "Was noch?", "Schlagwörter", ("usf.",)),
-        WeakWord("Etc.", "Was noch?", "Schlagwörter", ("Und so weiter",)),
+        WeakWord("Und so weiter", "Was noch?", "Schlagwörter"),
     ]
     assert "'ROBUST' ist bereits vorhanden" in caplog.text
+
+
+@pytest.mark.parametrize(
+    ("content", "message"),
+    [
+        (
+            "deutsch:\n  A:\n    Oft: 'x'\n  B:\n    OFT: 'y'\n",
+            "'OFT' kommt in der Sprache 'deutsch' doppelt vor \\(bei 'Oft' und 'OFT'\\)",
+        ),
+        (
+            "deutsch:\n  A:\n    Häufig: 'x'\n    Oft: {comment: 'y', variants: [haeufig]}\n",
+            "'haeufig' kommt in der Sprache 'deutsch' doppelt vor",
+        ),
+        ("deutsch:\n  A:\n    Oft: {comment: 'y', variants: [oft]}\n", "bei 'Oft' und 'Oft'"),
+    ],
+)
+def test_duplicate_spelling_within_language_raises(tmp_path, content, message):
+    path = write_yaml(tmp_path, content)
+    with pytest.raises(ValueError, match=message):
+        load_weak_words(path, ["deutsch"])
+
+
+def test_read_languages_in_file_order(tmp_path):
+    path = write_yaml(tmp_path, "english: {}\ndeutsch: {}\nfrancais: {}\n")
+    assert read_languages(path) == ["english", "deutsch", "francais"]
+
+
+def test_read_languages_rejects_invalid_file(tmp_path):
+    with pytest.raises(ValueError, match="keine Zuordnung von Sprachen"):
+        read_languages(write_yaml(tmp_path, "- nur eine Liste\n"))
 
 
 def test_missing_language_raises(tmp_path):

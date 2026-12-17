@@ -1,0 +1,43 @@
+name: Weak-Word vorschlagen
+description: Einen fehlenden Begriff oder eine Schreibweise für die Liste vorschlagen
+labels: [weak-words]
+body:
+  - type: input
+    id: begriff
+    attributes:
+      label: Begriff
+      description: Grundform des Begriffs
+      placeholder: zeitnah
+    validations:
+      required: true
+  - type: dropdown
+    id: sprache
+    attributes:
+      label: Sprache
+      options: [deutsch, english]
+    validations:
+      required: true
+  - type: input
+    id: kategorie
+    attributes:
+      label: Kategorie
+      description: Bestehende Kategorie (siehe README) oder Vorschlag für eine neue
+      placeholder: Unbestimmte Zeit- und Häufigkeitsangaben
+  - type: input
+    id: varianten
+    attributes:
+      label: Weitere Schreibweisen
+      description: Flektierte Formen, Abkürzungen (Umlaut-Ersatzschreibungen sind nicht nötig)
+      placeholder: zeitnahe, zeitnaher
+  - type: textarea
+    id: kommentar
+    attributes:
+      label: Kommentar / Rückfrage an den Autor
+      placeholder: Bis wann genau? Ein konkretes Datum oder eine Frist fehlt.
+    validations:
+      required: true
+  - type: textarea
+    id: beispiel
+    attributes:
+      label: Beispielsatz
+      description: Wo ist der Begriff aufgefallen? (ohne vertrauliche Inhalte)

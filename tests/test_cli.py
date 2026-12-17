@@ -24,46 +24,26 @@ def input_dir(tmp_path, make_pdf):
     return folder
 
 
-def test_process_all_files_creates_marked_pdf_and_summary(input_dir, tmp_path, weak_words):
-    output_dir = tmp_path / "neu" / "output"
-
-    result = cli.process_all_files(input_dir, output_dir, weak_words, ["deutsch"])
-
-    assert result == (2, 0)
-    assert sorted(path.name for path in output_dir.iterdir()) == [
-        "a_weak_words_findings_deutsch.pdf",
-        "a_weak_words_marked.pdf",
-        "b_weak_words_findings_deutsch.pdf",
-        "b_weak_words_marked.pdf",
-    ]
-    assert len(read_annotations(output_dir / "a_weak_words_marked.pdf")) == 2
-    summary = read_text(output_dir / "a_weak_words_findings_deutsch.pdf")
-    assert "Gefundene Weak-Words insgesamt: 2" in summary[0]
-
-
-def test_process_all_files_without_marking(input_dir, tmp_path, weak_words):
+def test_main_writes_report_in_requested_language(input_dir, tmp_path):
     output_dir = tmp_path / "output"
+    arguments = ["-i", str(input_dir), "-o", str(output_dir), "--no-marking"]
 
-    result = cli.process_all_files(
-        input_dir, output_dir, weak_words, ["english", "deutsch"], apply_marking=False
-    )
+    assert cli.main([*arguments, "-l", "english"]) == 0
+    assert cli.main([*arguments, "-l", "english", "deutsch"]) == 0
+    assert cli.main([*arguments, "-l", "deutsch", "-r", "english"]) == 0
 
-    assert result == (2, 0)
-    assert sorted(path.name for path in output_dir.iterdir()) == [
-        "a_weak_words_findings_english_deutsch.pdf",
-        "b_weak_words_findings_english_deutsch.pdf",
-    ]
+    def summary(suffix):
+        return read_text(output_dir / f"a_weak_words_findings_{suffix}.pdf")[0]
+
+    assert "Weak words found in total: 1" in summary("english")
+    assert "Gefundene Weak-Words insgesamt: 3" in summary("english_deutsch")
+    assert "Weak words found in total: 2" in summary("deutsch")
 
 
-def test_process_all_files_continues_after_error(input_dir, tmp_path, weak_words, caplog):
-    (input_dir / "a.pdf").write_text("kein PDF", encoding="utf-8")
-    output_dir = tmp_path / "output"
-
-    result = cli.process_all_files(input_dir, output_dir, weak_words, ["deutsch"])
-
-    assert result == (1, 1)
-    assert "Fehler beim Verarbeiten der Datei a.pdf" in caplog.text
-    assert (output_dir / "b_weak_words_marked.pdf").is_file()
+def test_main_rejects_unknown_report_language(capsys):
+    with pytest.raises(SystemExit):
+        cli.main(["-r", "klingonisch"])
+    assert "invalid choice" in capsys.readouterr().err
 
 
 def test_main_with_bundled_word_list(input_dir, tmp_path):
@@ -85,9 +65,15 @@ def test_main_with_bundled_word_list(input_dir, tmp_path):
     assert set(contents) <= comments
 
 
-def test_main_returns_error_for_failed_file(input_dir, tmp_path):
+def test_main_continues_after_failed_file(input_dir, tmp_path, capsys):
     (input_dir / "a.pdf").write_text("kein PDF", encoding="utf-8")
-    assert cli.main(["-i", str(input_dir), "-o", str(tmp_path / "output")]) == 1
+    output_dir = tmp_path / "output"
+
+    assert cli.main(["-i", str(input_dir), "-o", str(output_dir)]) == 1
+    log = capsys.readouterr().err
+    assert "Fehler beim Verarbeiten der Datei a.pdf" in log
+    assert "Fertig: 1 Datei(en) verarbeitet, 1 fehlgeschlagen." in log
+    assert (output_dir / "b_weak_words_marked.pdf").is_file()
 
 
 def test_main_rejects_missing_input_dir(tmp_path, capsys):

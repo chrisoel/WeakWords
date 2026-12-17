@@ -16,9 +16,9 @@ LOG_FORMAT = "%(asctime)s - %(levelname)s - %(message)s"
 logger = logging.getLogger("weakwords")
 
 
-def setup_logging(level=logging.INFO, log_file=None):
+def setup_logging(level: int = logging.INFO, log_file: str | Path | None = None) -> None:
     """Konfiguriert das Logging auf der Konsole und optional in einer Datei."""
-    handlers = [logging.StreamHandler()]
+    handlers: list[logging.Handler] = [logging.StreamHandler()]
     if log_file is not None:
         handlers.append(logging.FileHandler(log_file, encoding="utf-8"))
     logging.basicConfig(level=level, format=LOG_FORMAT, handlers=handlers, force=True)

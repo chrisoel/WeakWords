@@ -9,6 +9,7 @@ from pdf_helpers import read_annotations
 from weakwords.config import DEFAULT_LANGUAGES, WEAK_WORDS_FILE
 from weakwords.pdf_processor import (
     ANNOTATION_TITLE,
+    NO_MATCH,
     _document_spellings,
     build_matcher,
     highlight_weak_words_in_pdf,
@@ -21,7 +22,10 @@ def counts_by_term(weak_word_counts):
 
 
 def test_build_matcher_without_words():
-    assert build_matcher({}) == (None, {})
+    regex, lookup = build_matcher({})
+    assert regex is NO_MATCH
+    assert lookup == {}
+    assert regex.search("oft") is None
 
 
 def test_matcher_requires_whole_words(weak_words):

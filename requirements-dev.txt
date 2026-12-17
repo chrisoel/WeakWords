@@ -1,8 +1,11 @@
-# Entwicklungswerkzeuge: Tests, Coverage, Linter, SBOM
+# Entwicklungswerkzeuge: Tests, Coverage, Linter, Typprüfung, SBOM
 # Installation: pip install -r requirements-dev.txt
 -r requirements.txt
 
 pytest==9.1.1
 pytest-cov==7.1.0
 ruff==0.17.7
+mypy==2.5.0
+types-PyYAML==6.0.12.20261217
+pre-commit==4.7.0
 cyclonedx-bom==9.0.2

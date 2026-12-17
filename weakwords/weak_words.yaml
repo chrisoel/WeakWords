@@ -6,13 +6,7 @@
 # sowohl in deutscher als auch in englischer Sprache. Sie dient dazu,
 # Begriffe zu identifizieren, die in Dokumenten vage oder unpräzise sind.
 # -----------------------------------------------------------------------------
-# Änderungshistorie:
-# -----------------------------------------------------------------------------
-# Version  Datum         Änderungen
-# -----------------------------------------------------------------------------
-# 2.0      16.12.2026    Kategorien überarbeitet, Begriffe ergänzt, Varianten
-# 1.1      01.02.2025    Erweiterung der Begriffe
-# 1.0      13.01.2025    Initiale Erstellung
+# Änderungen: siehe CHANGELOG.md im Repository.
 # -----------------------------------------------------------------------------
 # Aufbau:
 #   <sprache>:
@@ -24,7 +18,11 @@
 # - Begriffe werden als ganze Wörter und ohne Beachtung der Groß-/Kleinschreibung
 #   gesucht. Flektierte Formen und Abkürzungen gehören in "variants"; sie werden
 #   unter dem Begriff gezählt.
-# - Jede Schreibweise darf je Sprache nur einmal vorkommen (wird per Test geprüft).
+# - Jede Schreibweise darf je Sprache nur einmal vorkommen; sonst bricht das
+#   Laden mit einer Fehlermeldung ab. Umlaut und Ersatzschreibung gelten als
+#   gleich ("Häufig" = "Haeufig") und müssen nicht eingetragen werden.
+# - Zwischen Sprachen sind gleiche Schreibweisen erlaubt (Lehnwörter wie
+#   "Robust", "TBD"); gezählt werden sie bei der zuerst gewählten Sprache.
 # - Kommentare dürfen nur Zeichen aus Latin-1 enthalten, damit sie in der
 #   PDF-Zusammenfassung darstellbar sind.
 # - Die YAML-Syntax muss korrekt sein, um Parsing-Fehler zu vermeiden!

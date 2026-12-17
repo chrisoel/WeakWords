@@ -36,11 +36,11 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.utils import simpleSplit
 from reportlab.pdfgen.canvas import Canvas
 
-from weakwords.cli import process_all_files
 from weakwords.config import DEFAULT_LANGUAGES, WEAK_WORDS_FILE
 from weakwords.pdf_processor import build_matcher, highlight_weak_words_in_pdf
+from weakwords.processing import OutputOptions, find_pdf_files, process_files
 from weakwords.summary_generator import save_summary_as_pdf
-from weakwords.weak_words_loader import WeakWord, load_weak_words, normalize
+from weakwords.weak_words_loader import Findings, WeakWord, load_weak_words, normalize
 
 pytestmark = pytest.mark.mengengeruest
 
@@ -196,7 +196,7 @@ def test_summary_for_large_document_lists_every_term(large_document, bundled_wor
         categories[word.category] += count
     output = tmp_path / "zusammenfassung.pdf"
 
-    save_summary_as_pdf(path, bundled_words, categories, expected, output)
+    save_summary_as_pdf(path, bundled_words, Findings(categories, expected), output)
 
     text = " ".join(read_text(output))
     assert f"Gefundene Weak-Words insgesamt: {sum(expected.values())}" in text
@@ -232,7 +232,8 @@ def test_many_files_in_one_run(tmp_path, bundled_words):
         expected[f"datei_{number:03}"] = sum(expected_counts(bundled_words, pages).values())
     output_dir = tmp_path / "output"
 
-    result = process_all_files(input_dir, output_dir, bundled_words, ["english", "deutsch"])
+    options = OutputOptions(output_dir, ("english", "deutsch"))
+    result = process_files(find_pdf_files(input_dir), bundled_words, options)
 
     assert result == (MAX_FILES, 0)
     assert len(list(output_dir.iterdir())) == 2 * MAX_FILES

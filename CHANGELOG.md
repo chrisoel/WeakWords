@@ -1,0 +1,72 @@
+# Änderungsprotokoll
+
+Alle nennenswerten Änderungen am Weak-Words Analysis Tool. Das Format folgt
+[Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionen sind
+`MAJOR.MINOR`: Major bei inkompatiblen Änderungen (z. B. Lizenz, Aufruf),
+Minor bei neuen Funktionen und Korrekturen.
+
+Diese Datei ist die einzige Änderungshistorie, auch für die Weak-Words-Liste.
+
+## [Unveröffentlicht]
+
+## [3.2] – 2026-12-17
+
+### Neu
+- Grafische Oberfläche (`weakwords-gui`) für Anwender ohne Kommandozeile;
+  fertige Programmdateien für Windows, macOS und Linux hängen am GitHub-Release.
+- Zusammenfassung auf Deutsch oder Englisch (`--report-language`); ohne Angabe
+  Deutsch, sobald deutsche Weak-Words geprüft werden, sonst Englisch.
+- Englisches Beispieldokument `data/input/testdatei_englisch.pdf` (ersetzt die
+  inhaltsgleiche Kopie `testdatei_b.pdf`).
+
+### Geändert
+- Doppelte Schreibweisen innerhalb einer Sprache sind jetzt ein Fehler beim
+  Laden (vorher still übersprungen). Zwischen Sprachen bleiben sie erlaubt.
+- Die Version steht nur noch in `pyproject.toml`.
+- Ergebnisse in `data/output` werden nicht mehr versioniert.
+- Typangaben im gesamten Paket, geprüft mit mypy (strict).
+- pre-commit-Hooks, Dependabot, Release-Workflow, `CONTRIBUTING.md` und
+  Vorlagen für Issues.
+
+## [3.1] – 2026-12-17
+
+### Neu
+- Mengengerüst-Tests mit den Höchstmengen (500 Seiten, 100.000 Markierungen,
+  100 Dateien, 30.000 Schreibweisen).
+- Umlaute werden auch in Ersatzschreibung gefunden (ae, oe, ue, ss).
+
+### Behoben
+- Begriffe mit „ß“ wurden nie gefunden.
+
+### Geändert
+- Suchmuster als Präfixbaum: Zählen rund 8× schneller, unabhängig von der
+  Größe der Wortliste.
+
+## [3.0] – 2026-12-17
+
+### Geändert
+- PyMuPDF durch pypdfium2, pikepdf und reportlab ersetzt; Lizenz ist jetzt
+  **MIT** (bis 2.0 AGPL-3.0).
+
+## [2.0] – 2026-12-16
+
+### Neu
+- Weak-Words-Liste erweitert, Kategorien überarbeitet, Varianten je Begriff.
+- Tests mit 100 % Abdeckung, ruff, SBOM (CycloneDX 1.7), CI mit Badges.
+
+### Geändert
+- Markieren deutlich schneller, markierte PDFs kleiner.
+
+## [1.1] – 2025-02-01
+
+### Neu
+- Weitere Begriffe in der Weak-Words-Liste.
+
+## [1.0] – 2025-01-13
+
+- Erste Version.
+
+[3.2]: https://github.com/chrisoel/WeakWords/compare/e005ba2...v3.2
+[3.1]: https://github.com/chrisoel/WeakWords/compare/cdd2d79...e005ba2
+[3.0]: https://github.com/chrisoel/WeakWords/compare/v2.0...cdd2d79
+[2.0]: https://github.com/chrisoel/WeakWords/compare/2b75753...v2.0

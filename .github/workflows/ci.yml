@@ -24,8 +24,11 @@ jobs:
         run: |
           ruff check .
           ruff format --check .
+      - name: Typprüfung
+        run: mypy
       - name: Tests (Coverage muss 100 % betragen)
-        run: pytest
+        # xvfb-run stellt die Anzeige für die Tests der Oberfläche bereit.
+        run: xvfb-run -a pytest
       - name: Coverage in die Job-Zusammenfassung schreiben
         if: ${{ !cancelled() && matrix.python-version == '3.13' }}
         run: |
@@ -43,6 +46,22 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - name: Mengengerüst-Tests (Höchstmengen)
         run: pytest -m mengengeruest --no-cov --durations=0
+
+  programmdatei:
+    # Prüft bei jedem Push, dass die Programmdatei baut und startet; die
+    # Release-Dateien baut .github/workflows/release.yml.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt pyinstaller==6.22.3
+      - run: python scripts/build_executable.py
+      - name: Startet die Oberfläche
+        run: |
+          xvfb-run -a timeout 10 dist/WeakWords || test $? -eq 124
 
   sbom:
     runs-on: ubuntu-latest

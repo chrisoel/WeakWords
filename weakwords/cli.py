@@ -6,6 +6,7 @@ Ausgabeordner ein PDF mit markierten Weak-Words und eine Zusammenfassung.
 
 import argparse
 import logging
+from collections.abc import Sequence
 from pathlib import Path
 
 from weakwords import __version__
@@ -17,49 +18,12 @@ from weakwords.config import (
     logger,
     setup_logging,
 )
-from weakwords.pdf_processor import highlight_weak_words_in_pdf
-from weakwords.summary_generator import save_summary_as_pdf
+from weakwords.processing import OutputOptions, find_pdf_files, process_files
+from weakwords.summary_generator import REPORT_LANGUAGES
 from weakwords.weak_words_loader import load_weak_words
 
 
-def process_all_files(input_folder, output_folder, weak_words, languages, apply_marking=True):
-    """Analysiert alle PDF-Dateien im Eingabeordner.
-
-    Gibt die Anzahl der erfolgreich verarbeiteten und der fehlgeschlagenen
-    Dateien zurück. Ein Fehler in einer Datei bricht die übrigen nicht ab.
-    """
-    input_folder = Path(input_folder)
-    output_folder = Path(output_folder)
-    output_folder.mkdir(parents=True, exist_ok=True)
-    suffix = "_".join(languages)
-    processed = failed = 0
-
-    pdf_files = sorted(
-        path for path in input_folder.iterdir() if path.is_file() and path.suffix.lower() == ".pdf"
-    )
-    logger.info("Starte die Verarbeitung von %d PDF-Datei(en).", len(pdf_files))
-
-    for pdf_file in pdf_files:
-        logger.info("Verarbeite Datei: %s", pdf_file.name)
-        marked_pdf = output_folder / f"{pdf_file.stem}_weak_words_marked.pdf"
-        summary_pdf = output_folder / f"{pdf_file.stem}_weak_words_findings_{suffix}.pdf"
-        try:
-            category_counts, weak_word_counts = highlight_weak_words_in_pdf(
-                pdf_file, weak_words, marked_pdf if apply_marking else None
-            )
-            save_summary_as_pdf(
-                pdf_file, weak_words, category_counts, weak_word_counts, summary_pdf
-            )
-        except Exception:
-            logger.exception("Fehler beim Verarbeiten der Datei %s", pdf_file.name)
-            failed += 1
-        else:
-            processed += 1
-
-    return processed, failed
-
-
-def build_parser():
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="weakwords",
         description="Analysiert und markiert Weak-Words in PDF-Dokumenten.",
@@ -76,6 +40,13 @@ def build_parser():
         nargs="+",
         default=list(DEFAULT_LANGUAGES),
         help="Sprachen der Weak-Words-Liste (Standard: %(default)s)",
+    )
+    parser.add_argument(
+        "-r",
+        "--report-language",
+        choices=REPORT_LANGUAGES,
+        help="Sprache der Zusammenfassung (Standard: deutsch, wenn deutsche Weak-Words "
+        "geprüft werden, sonst english)",
     )
     parser.add_argument(
         "-w",
@@ -95,7 +66,7 @@ def build_parser():
     return parser
 
 
-def main(argv=None):
+def main(argv: Sequence[str] | None = None) -> int:
     """Einstiegspunkt; gibt den Exit-Code zurück (0 = alle Dateien verarbeitet)."""
     args = build_parser().parse_args(argv)
     setup_logging(logging.DEBUG if args.verbose else logging.INFO, args.log_file)
@@ -110,8 +81,12 @@ def main(argv=None):
         logger.error("Die Weak-Words konnten nicht geladen werden: %s", error)
         return 1
 
-    processed, failed = process_all_files(
-        args.input_dir, args.output_dir, weak_words, args.languages, not args.no_marking
+    options = OutputOptions(
+        output_folder=args.output_dir,
+        languages=tuple(args.languages),
+        apply_marking=not args.no_marking,
+        report_language=args.report_language,
     )
+    processed, failed = process_files(find_pdf_files(args.input_dir), weak_words, options)
     logger.info("Fertig: %d Datei(en) verarbeitet, %d fehlgeschlagen.", processed, failed)
     return 1 if failed else 0

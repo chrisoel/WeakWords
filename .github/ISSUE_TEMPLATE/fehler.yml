@@ -1,0 +1,37 @@
+name: Fehler melden
+description: Etwas funktioniert nicht wie erwartet
+labels: [bug]
+body:
+  - type: textarea
+    id: beschreibung
+    attributes:
+      label: Was ist passiert?
+      description: Was wurde erwartet, was ist stattdessen passiert?
+    validations:
+      required: true
+  - type: textarea
+    id: schritte
+    attributes:
+      label: Schritte zum Nachstellen
+      placeholder: |
+        1. Programm/Befehl ...
+        2. ...
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Im Fenstertitel oder über `python -m weakwords --version`
+      placeholder: "3.2"
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: Betriebssystem
+      options: [Windows, macOS, Linux]
+  - type: textarea
+    id: protokoll
+    attributes:
+      label: Protokoll
+      description: Ausgabe von `python -m weakwords -v` bzw. das Protokoll im Fenster
+      render: text

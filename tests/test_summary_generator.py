@@ -1,11 +1,18 @@
 from collections import Counter
 
 import pypdfium2 as pdfium
+import pytest
 from pdf_helpers import read_text
 from reportlab.pdfbase.pdfmetrics import stringWidth
 
-from weakwords.summary_generator import FONT, save_summary_as_pdf, wrap_text
-from weakwords.weak_words_loader import WeakWord
+from weakwords.summary_generator import (
+    FONT,
+    REPORT_LANGUAGES,
+    default_report_language,
+    save_summary_as_pdf,
+    wrap_text,
+)
+from weakwords.weak_words_loader import Findings, WeakWord
 
 
 def read_pages(path):
@@ -51,8 +58,7 @@ def test_summary_lists_found_words_by_frequency(tmp_path, weak_words):
     save_summary_as_pdf(
         tmp_path / "eingabe.pdf",
         weak_words,
-        Counter({"Menge": 5}),
-        Counter({usw: 1, oft: 4, einfach: 0}),
+        Findings(Counter({"Menge": 5}), Counter({usw: 1, oft: 4, einfach: 0})),
         output,
     )
 
@@ -68,7 +74,7 @@ def test_summary_lists_found_words_by_frequency(tmp_path, weak_words):
 
 def test_summary_without_findings(tmp_path, weak_words):
     output = tmp_path / "zusammenfassung.pdf"
-    save_summary_as_pdf("eingabe.pdf", weak_words, Counter(), Counter(), output)
+    save_summary_as_pdf("eingabe.pdf", weak_words, Findings(Counter(), Counter()), output)
     (text,) = read_pages(output)
     assert "Gefundene Weak-Words insgesamt: 0" in text
     assert "Kategorie" not in text
@@ -82,8 +88,7 @@ def test_summary_wraps_long_comments_and_adds_pages(tmp_path):
     save_summary_as_pdf(
         "eingabe.pdf",
         {"Lang": words},
-        Counter({"Lang": 40}),
-        Counter(dict.fromkeys(words, 1)),
+        Findings(Counter({"Lang": 40}), Counter(dict.fromkeys(words, 1))),
         output,
     )
 
@@ -95,3 +100,51 @@ def test_summary_wraps_long_comments_and_adds_pages(tmp_path):
     # Zeichen der Standardschrift bleiben erhalten, alle anderen werden ersetzt
     # statt die Ausgabe zu zerstören.
     assert "Kommentar – mit „Sonderzeichen“ ? ?" in text  # noqa: RUF001
+
+
+def test_summary_in_english(tmp_path, weak_words):
+    oft, _ = weak_words["Menge"]
+    output = tmp_path / "summary.pdf"
+
+    save_summary_as_pdf(
+        "input.pdf",
+        weak_words,
+        Findings(Counter({"Menge": 4}), Counter({oft: 4})),
+        output,
+        language="english",
+    )
+
+    (text,) = read_pages(output)
+    assert "Summary of the weak words analysis for input.pdf" in text
+    assert "Weak words found in total: 4" in text
+    assert "Category: Menge - occurrences: 4" in text
+    assert "Description: Wie oft genau?" in text
+    assert pdfium.PdfDocument(output).get_metadata_dict()["Title"] == (
+        "Weak words analysis for input.pdf"
+    )
+
+
+def test_summary_rejects_unknown_language(tmp_path, weak_words):
+    with pytest.raises(ValueError, match="Unbekannte Berichtssprache 'klingonisch'"):
+        save_summary_as_pdf(
+            "input.pdf",
+            weak_words,
+            Findings(Counter(), Counter()),
+            tmp_path / "x.pdf",
+            language="klingonisch",
+        )
+    assert not (tmp_path / "x.pdf").exists()
+
+
+@pytest.mark.parametrize(
+    ("languages", "expected"),
+    [
+        (["deutsch"], "deutsch"),
+        (["english", "deutsch"], "deutsch"),
+        (["english"], "english"),
+        (["francais"], "english"),
+    ],
+)
+def test_default_report_language(languages, expected):
+    assert default_report_language(languages) == expected
+    assert expected in REPORT_LANGUAGES

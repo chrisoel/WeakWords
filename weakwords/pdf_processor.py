@@ -6,23 +6,33 @@ pikepdf (qpdf).
 
 import re
 from collections import Counter
+from collections.abc import Iterable, Sequence
 from contextlib import nullcontext
+from pathlib import Path
 
 import pikepdf
 import pypdfium2 as pdfium
 from pikepdf import Array, Dictionary, Name, Stream, String
 
 from weakwords.config import logger
-from weakwords.weak_words_loader import TRANSLITERATION, normalize
+from weakwords.weak_words_loader import TRANSLITERATION, Findings, WeakWord, WeakWords, normalize
+
+Rect = tuple[float, float, float, float]
 
 ANNOTATION_TITLE = "Weak-Words"
 HIGHLIGHT_COLOR = (1, 1, 0)
 # Zeichen gelten als eine Zeile, wenn ihre Unterkanten höchstens so weit
 # auseinanderliegen (in Punkt).
 SAME_LINE_TOLERANCE = 1.0
+# Ausdruck, der nie passt: für eine leere Wortliste.
+NO_MATCH = re.compile(r"(?!)")
 
 
-def _trie_pattern(spellings):
+class _Node(dict[str, "_Node"]):
+    """Knoten des Präfixbaums: Zeichen -> Folgeknoten."""
+
+
+def _trie_pattern(spellings: Iterable[str]) -> str:
     """Baut aus Schreibweisen einen regulären Ausdruck in Form eines Präfixbaums.
 
     Gemeinsame Anfänge werden zusammengefasst ("oft" und "oftmals" ergibt
@@ -32,14 +42,14 @@ def _trie_pattern(spellings):
     stehen für beliebigen Leerraum, auch Zeilenumbrüche.
     """
     end = ""  # Schlüssel für "hier endet eine Schreibweise"; Zeichen sind nie leer
-    trie = {}
+    trie = _Node()
     for spelling in spellings:
         node = trie
         for char in spelling:
-            node = node.setdefault(char, {})
-        node[end] = True
+            node = node.setdefault(char, _Node())
+        node[end] = _Node()
 
-    def pattern(node):
+    def pattern(node: _Node) -> str:
         branches = [
             (r"\s+" if char == " " else re.escape(char)) + pattern(child)
             for char, child in sorted(node.items())
@@ -56,7 +66,7 @@ def _trie_pattern(spellings):
     return pattern(trie)
 
 
-def _document_spellings(spelling):
+def _document_spellings(spelling: str) -> set[str]:
     """Die Formen, in denen eine Schreibweise im Dokument stehen kann.
 
     Neben der Schreibweise selbst sind das die Ersatzschreibung der Umlaute
@@ -68,7 +78,7 @@ def _document_spellings(spelling):
     return {spelling, spelling.replace("ß", "ss"), spelling.translate(TRANSLITERATION)}
 
 
-def build_matcher(weak_words):
+def build_matcher(weak_words: WeakWords) -> tuple[re.Pattern[str], dict[str, WeakWord]]:
     """Erzeugt einen regulären Ausdruck für alle Begriffe samt Nachschlagetabelle.
 
     Längere Begriffe haben Vorrang, damit z. B. "Einfach zu bedienen" vor
@@ -79,8 +89,8 @@ def build_matcher(weak_words):
 
     Die Nachschlagetabelle ordnet ``normalize(Treffer)`` dem ``WeakWord`` zu.
     """
-    lookup = {}
-    spellings = set()
+    lookup: dict[str, WeakWord] = {}
+    spellings: set[str] = set()
     for words in weak_words.values():
         for word in words:
             for spelling in word.patterns:
@@ -90,19 +100,19 @@ def build_matcher(weak_words):
                     spellings.update(_document_spellings(spelling))
 
     if not lookup:
-        return None, lookup
+        return NO_MATCH, lookup
 
     regex = re.compile(rf"(?<!\w){_trie_pattern(spellings)}(?!\w)", re.IGNORECASE)
     return regex, lookup
 
 
-def _line_rects(textpage, start, end):
+def _line_rects(textpage: pdfium.PdfTextPage, start: int, end: int) -> list[Rect]:
     """Fasst die Zeichenboxen eines Treffers zu einem Rechteck je Zeile zusammen.
 
     Rechtecke haben das Format ``(links, unten, rechts, oben)`` in
     PDF-Koordinaten.
     """
-    rects = []
+    rects: list[Rect] = []
     for index in range(start, end):
         left, bottom, right, top = textpage.get_charbox(index, loose=True)
         if right <= left:
@@ -116,7 +126,7 @@ def _line_rects(textpage, start, end):
     return rects
 
 
-def _rounded(values, digits=3):
+def _rounded(values: Iterable[float], digits: int = 3) -> Array:
     return Array([round(value, digits) for value in values])
 
 
@@ -129,13 +139,15 @@ class _HighlightWriter:
     sich daher einen Strom, was die Datei klein hält.
     """
 
-    def __init__(self, pdf):
+    def __init__(self, pdf: pikepdf.Pdf) -> None:
         self.pdf = pdf
         graphics_state = pdf.make_indirect(Dictionary(Type=Name.ExtGState, BM=Name.Multiply))
         self.resources = pdf.make_indirect(Dictionary(ExtGState=Dictionary(GS0=graphics_state)))
-        self.appearances = {}
+        self.appearances: dict[tuple[tuple[float, float], str], pikepdf.Object] = {}
 
-    def _appearance(self, rects, left, bottom, right, top):
+    def _appearance(
+        self, rects: Sequence[Rect], left: float, bottom: float, right: float, top: float
+    ) -> pikepdf.Object:
         path = " ".join(
             f"{x0 - left:.1f} {y0 - bottom:.1f} {x1 - x0:.1f} {y1 - y0:.1f} re"
             for x0, y0, x1, y1 in rects
@@ -156,7 +168,7 @@ class _HighlightWriter:
             self.appearances[key] = self.pdf.make_indirect(stream)
         return self.appearances[key]
 
-    def add(self, page_index, rects, content):
+    def add(self, page_index: int, rects: Sequence[Rect], content: str) -> None:
         page = self.pdf.pages[page_index].obj
         left = min(rect[0] for rect in rects)
         bottom = min(rect[1] for rect in rects)
@@ -181,7 +193,7 @@ class _HighlightWriter:
             page.Annots = Array()
         page.Annots.append(self.pdf.make_indirect(annotation))
 
-    def save(self, output_file):
+    def save(self, output_file: str | Path) -> None:
         # Objekt-Streams und Kompression halten die Datei bei vielen Treffern klein.
         self.pdf.save(
             output_file,
@@ -190,42 +202,42 @@ class _HighlightWriter:
         )
 
 
-def highlight_weak_words_in_pdf(input_file, weak_words, output_file=None):
+def highlight_weak_words_in_pdf(
+    input_file: str | Path, weak_words: WeakWords, output_file: str | Path | None = None
+) -> Findings:
     """Zählt die Weak-Words in einem PDF und markiert sie optional.
 
     Ist ``output_file`` angegeben, werden die Fundstellen hervorgehoben, mit dem
     Kommentar des Begriffs versehen und das Ergebnis dort gespeichert.
 
-    Gibt ``(category_counts, weak_word_counts)`` zurück: die Treffer je
-    Kategorie und je ``WeakWord``.
+    Gibt die ``Findings`` zurück: die Treffer je Kategorie und je ``WeakWord``.
     """
     logger.debug("Verarbeite PDF: %s", input_file)
     regex, lookup = build_matcher(weak_words)
-    weak_word_counts = Counter()
-    category_counts = Counter()
+    findings = Findings(Counter(), Counter())
 
     document = pdfium.PdfDocument(input_file)
     try:
         with pikepdf.open(input_file) if output_file is not None else nullcontext() as pdf:
             writer = _HighlightWriter(pdf) if pdf is not None else None
-            for page_index in range(len(document)) if regex else ():
+            for page_index in range(len(document)):
                 page = document[page_index]
                 textpage = page.get_textpage()
                 # Der Seitentext entspricht Zeichen für Zeichen den Indizes der
                 # Textanalyse; Treffer lassen sich daher direkt verorten.
                 for match in regex.finditer(textpage.get_text_range()):
                     word = lookup[normalize(match.group(0))]
-                    weak_word_counts[word] += 1
-                    category_counts[word.category] += 1
+                    findings.weak_word_counts[word] += 1
+                    findings.category_counts[word.category] += 1
                     if writer is not None:
                         rects = _line_rects(textpage, *match.span())
                         writer.add(page_index, rects, f"{word.term}: {word.comment}")
                 textpage.close()
                 page.close()
-            if writer is not None:
+            if writer is not None and output_file is not None:
                 writer.save(output_file)
                 logger.info("Weak-Words wurden markiert: %s", output_file)
     finally:
         document.close()
 
-    return category_counts, weak_word_counts
+    return findings

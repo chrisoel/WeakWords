@@ -1,0 +1,19 @@
+# Hält die gepinnten Abhängigkeiten und die GitHub Actions aktuell.
+# Nach einem Update von requirements.txt die SBOM neu erzeugen
+# (./scripts/generate_sbom.sh); der Test tests/test_sbom.py erinnert daran.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      laufzeit:
+        patterns: [pypdfium2, pikepdf, reportlab, pyyaml]
+      entwicklung:
+        patterns: ["*"]
+        exclude-patterns: [pypdfium2, pikepdf, reportlab, pyyaml]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

@@ -97,13 +97,13 @@ def main(page_counts):
             source = folder / f"eingabe_{pages}.pdf"
             marked = folder / f"markiert_{pages}.pdf"
             make_pdf(source, pages, sentences)
-            count_time, (categories, words) = timed(highlight_weak_words_in_pdf, source, weak_words)
+            count_time, findings = timed(highlight_weak_words_in_pdf, source, weak_words)
             mark_time, _ = timed(highlight_weak_words_in_pdf, source, weak_words, marked)
             summary_time, _ = timed(
-                save_summary_as_pdf, source, weak_words, categories, words, folder / "z.pdf"
+                save_summary_as_pdf, source, weak_words, findings, folder / "z.pdf"
             )
             print(
-                f"| {pages} | {sum(categories.values())} | {count_time:.2f} s "
+                f"| {pages} | {sum(findings.category_counts.values())} | {count_time:.2f} s "
                 f"| {mark_time:.2f} s | {mark_time / pages * 1000:.0f} ms "
                 f"| {summary_time:.2f} s | {source.stat().st_size / 1024:.0f} KB "
                 f"| {marked.stat().st_size / 1024:.0f} KB |"
