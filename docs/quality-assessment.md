@@ -28,7 +28,7 @@ version that affects one of the characteristics.
 | Subcharacteristic | Rating | Evidence | Gaps |
 | --- | --- | --- | --- |
 | Completeness | ◐ | Counting, highlighting with comment, summary; about 470 terms with more than 1,700 spellings in German and English; umlaut transliterations | **Words hyphenated at a line break** (“ein-” / “fach”) are not found. Scanned pages without text are not checked (but reported). PDF only – a deliberate decision. |
-| Correctness | ● | 121 tests with 100 % line and branch coverage; capacity tests compare every count with an independently computed expectation; on 20,000 random words the prefix tree yields the same matches as a plain regular expression; whole words only, longest term wins | – |
+| Correctness | ● | 124 tests with 100 % line and branch coverage; capacity tests compare every count with an independently computed expectation; on 20,000 random words the prefix tree yields the same matches as a plain regular expression; whole words only, longest term wins | – |
 | Appropriateness | ● | Every highlight carries a concrete question (“How often exactly?”); 20 categories per language; summary in German or English | – |
 
 ## Performance efficiency – ●
