@@ -28,7 +28,7 @@ New features need tests; so far there is no untestable code in this project
 features and fixes go into the “Unreleased” section or the next version in
 `CHANGELOG.md`.
 
-The user-facing texts (window, log messages, German report) and the code
+The window is in English; log messages, the German report and the code
 comments are in German; the repository documentation is in English.
 
 ## Project layout

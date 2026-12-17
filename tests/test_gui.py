@@ -9,6 +9,7 @@ import logging
 import runpy
 import sys
 import time
+from functools import partial
 
 import pytest
 from pdf_helpers import read_text
@@ -17,6 +18,8 @@ tk = pytest.importorskip("tkinter")
 
 from weakwords import gui  # noqa: E402 - erst nach der Prüfung auf tkinter
 from weakwords.config import logger  # noqa: E402
+from weakwords.pdf_processor import DEFAULT_LIMITS, InputLimits  # noqa: E402
+from weakwords.processing import OutputOptions  # noqa: E402
 
 TEXT = "This often works. Das ist oft einfach zu bedienen."
 WORDS = """
@@ -97,6 +100,29 @@ def selected_languages(app):
 def test_languages_in_command_line_order_and_defaults(app):
     assert list(app.language_vars) == ["english", "deutsch", "francais"]
     assert selected_languages(app) == ["english", "deutsch"]
+    names = [child["text"] for child in app.language_frame.winfo_children()]
+    assert names == ["English", "German", "French"]
+
+
+def test_display_name():
+    assert gui.display_name("deutsch") == "German"
+    assert gui.display_name("espanol") == "Espanol"
+
+
+@pytest.mark.parametrize("with_documents", [True, False])
+def test_default_output_folder(monkeypatch, tmp_path, with_documents):
+    monkeypatch.setattr(gui.Path, "home", lambda: tmp_path)
+    if with_documents:
+        (tmp_path / "Documents").mkdir()
+        expected = tmp_path / "Documents" / "WeakWords"
+    else:
+        expected = tmp_path / "WeakWords"
+    assert gui.default_output_folder() == expected
+    assert not expected.exists()  # wird erst bei der Analyse angelegt
+
+
+def test_window_starts_with_default_output_folder(app):
+    assert app.output_folder.get() == str(gui.default_output_folder())
 
 
 def test_other_word_list_keeps_selection(app, dialogs, tmp_path):
@@ -120,7 +146,7 @@ def test_other_word_list_keeps_selection(app, dialogs, tmp_path):
 def test_unreadable_word_list_is_reported(root, tmp_path):
     application = gui.WeakWordsApp(root, tmp_path / "fehlt.yaml")
     assert application.language_vars == {}
-    assert "nicht lesbar" in application.status.get()
+    assert "cannot be read" in application.status.get()
     application.close()
 
 
@@ -129,7 +155,7 @@ def test_choose_files_folder_and_output(app, dialogs, pdfs, tmp_path):
     answers["files"] = [str(pdfs[1])]
     app.choose_files()
     assert app.files == [pdfs[1]]
-    assert app.output_folder.get() == str(pdfs[1].parent / gui.OUTPUT_SUBFOLDER)
+    default = app.output_folder.get()
 
     answers["folder"] = ""
     app.choose_folder()
@@ -140,7 +166,7 @@ def test_choose_files_folder_and_output(app, dialogs, pdfs, tmp_path):
 
     answers["folder"] = ""
     app.choose_output_folder()
-    assert app.output_folder.get() == str(pdfs[1].parent / gui.OUTPUT_SUBFOLDER)
+    assert app.output_folder.get() == default
     answers["folder"] = str(tmp_path / "ziel")
     app.choose_output_folder()
     assert app.output_folder.get() == str(tmp_path / "ziel")
@@ -153,22 +179,14 @@ def test_choose_files_folder_and_output(app, dialogs, pdfs, tmp_path):
 @pytest.mark.parametrize(
     ("prepare", "message"),
     [
-        (lambda app, pdfs: None, "mindestens eine PDF-Datei"),
-        (lambda app, pdfs: (app.add_files(pdfs), app.output_folder.set(" ")), "Ausgabeordner"),
+        (lambda app, pdfs: None, "at least one PDF file"),
+        (lambda app, pdfs: (app.add_files(pdfs), app.output_folder.set(" ")), "output folder"),
         (
             lambda app, pdfs: (
                 app.add_files(pdfs),
                 [var.set(False) for var in app.language_vars.values()],
             ),
-            "mindestens eine Sprache",
-        ),
-        (
-            lambda app, pdfs: (app.add_files(pdfs), app.max_pages.set("viele")),
-            "ganze Zahl ab 0",
-        ),
-        (
-            lambda app, pdfs: (app.add_files(pdfs), app.max_megabytes.set("-5")),
-            "ganze Zahl ab 0",
+            "at least one language",
         ),
     ],
 )
@@ -193,7 +211,7 @@ def test_analysis_runs_in_background(app, dialogs, pdfs, tmp_path):
     wait(app)
 
     assert shown == []
-    assert app.status.get() == "Fertig: 2 Datei(en) verarbeitet, 0 fehlgeschlagen."
+    assert app.status.get() == "Done: 2 file(s) processed, 0 failed."
     assert app.progress["value"] == 2
     assert "disabled" not in app.start_button.state()
     assert "disabled" not in app.open_button.state()
@@ -206,10 +224,9 @@ def test_report_language_and_without_marking(app, pdfs, tmp_path):
     app.add_files(pdfs[:1])
     app.output_folder.set(str(tmp_path / "output"))
     app.language_vars["deutsch"].set(False)
-    app.report_language.set("english")
+    app.report_language.set("English")
     app.apply_marking.set(False)
-    app.max_pages.set(" 1 ")
-    app.max_megabytes.set("0")
+    assert app.report_choices == {"automatic": None, "German": "deutsch", "English": "english"}
 
     app.start()
     wait(app)
@@ -230,7 +247,7 @@ def test_broken_word_list_stops_analysis(app, dialogs, pdfs, words_file, tmp_pat
     app.start()
     wait(app)
 
-    assert app.status.get().startswith("Abgebrochen: Die Datei")
+    assert app.status.get().startswith("Cancelled: Die Datei")
     assert shown[0][0] == "showerror"
     assert "kein gültiges YAML" in shown[0][1]
     assert "disabled" in app.open_button.state()
@@ -294,16 +311,23 @@ def test_module_entry_point_opens_and_closes_window(monkeypatch):
     assert "weakwords.gui" in sys.modules
 
 
-def test_limits_skip_large_files(app, pdfs, make_pdf, tmp_path):
+def test_gui_uses_fixed_default_limits(app, pdfs):
+    app.add_files(pdfs)
+    options = app._options()
+    assert options is not None
+    assert options.limits == DEFAULT_LIMITS
+
+
+def test_limits_skip_large_files(app, pdfs, make_pdf, monkeypatch, tmp_path):
+    monkeypatch.setattr(gui, "OutputOptions", partial(OutputOptions, limits=InputLimits(1, 0)))
     large = make_pdf(TEXT, TEXT, name="input/gross.pdf")
     app.add_files([large, *pdfs])
     app.output_folder.set(str(tmp_path / "output"))
-    app.max_pages.set("1")
 
     app.start()
     wait(app)
 
-    assert app.status.get() == "Fertig: 2 Datei(en) verarbeitet, 1 fehlgeschlagen."
+    assert app.status.get() == "Done: 2 file(s) processed, 1 failed."
     assert "Datei gross.pdf übersprungen" in app.log.get("1.0", tk.END)
 
 
@@ -321,4 +345,4 @@ def test_keyboard_shortcuts(app, monkeypatch):
     app.root.update()
 
     assert calls == ["choose_files", "choose_folder", "start"]
-    assert "Strg+O" in app.status.get()
+    assert "Ctrl+O" in app.status.get()

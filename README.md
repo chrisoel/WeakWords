@@ -30,7 +30,7 @@ Ready-to-run programs are attached to each [release](https://github.com/chrisoel
 | macOS | `WeakWords-macos.zip` | unzip, right-click `WeakWords.app` → “Open” (first start only) |
 | Linux | `WeakWords-linux.tar.gz` | unpack, run `./WeakWords` |
 
-In the window, add PDF files or a folder, choose the languages and click **Analyse starten** (the window is in German). By default the results are written to the subfolder `weak_words_ergebnisse` next to the PDFs; **Ausgabeordner öffnen** shows them. Shortcuts: Ctrl+O adds files, Ctrl+Shift+O a folder, Ctrl+Enter starts the analysis.
+In the window, add PDF files or a folder, choose the languages and click **Start analysis**. The results are written to `Documents/WeakWords` in your home folder (or `WeakWords` in the home folder if there is no `Documents` folder); you can choose another output folder, and **Open output folder** shows the results. The window uses the default input limits (500 pages, 200 MB per PDF); only the command line can change them. Shortcuts: Ctrl+O adds files, Ctrl+Shift+O a folder, Ctrl+Enter starts the analysis.
 
 The programs are not code-signed, so Windows SmartScreen and macOS Gatekeeper warn on the first start (“More info” → “Run anyway”, or right-click → “Open”). Each release contains `SHA256SUMS` and a GitHub build provenance attestation to verify the files (see [Security](#-security)).
 
@@ -223,7 +223,7 @@ Highlights are the largest memory consumer: pikepdf keeps them in memory until s
 ## 🔒 Security
 
 - Everything runs locally without network access; documents never leave the computer.
-- PDFs over 500 pages or 200 MB are skipped (limits configurable) so that single files cannot exhaust the computer.
+- PDFs over 500 pages or 200 MB are skipped (limits configurable on the command line) so that single files cannot exhaust the computer.
 - **The highlighted PDF is not sanitised:** it is a copy of the original; any JavaScript, embedded files or links remain.
 - Dependencies are checked for known vulnerabilities with pip-audit on every push and weekly; the code is analysed with CodeQL.
 - Releases include `SHA256SUMS` and a GitHub build provenance attestation (`gh attestation verify <file> --repo chrisoel/WeakWords`).

@@ -23,11 +23,13 @@ This file is the only change history, including for the weak-word list.
 - Donation link and QR code (README, “Sponsor” button on GitHub).
 - Graphical window (`weakwords-gui`) for users without a command line;
   ready-to-run programs for Windows, macOS and Linux are attached to each
-  GitHub release.
+  GitHub release. The window is in English and writes to
+  `Documents/WeakWords` in the home folder by default.
 - Summary in German or English (`--report-language`); by default German as
   soon as German weak words are checked, otherwise English.
 - Input limits: PDFs over 500 pages or 200 MB are skipped and reported
-  (`--max-pages`, `--max-megabytes`, adjustable in the window; 0 = no limit).
+  (adjustable on the command line with `--max-pages` and `--max-megabytes`;
+  0 = no limit).
 - Security: weekly check for known vulnerabilities (pip-audit), code analysis
   with CodeQL, `SECURITY.md`; releases with `SHA256SUMS` and GitHub build
   provenance; GitHub Actions pinned to fixed commits.

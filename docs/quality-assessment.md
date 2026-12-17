@@ -14,7 +14,7 @@ version that affects one of the characteristics.
 | Functional suitability | ◐ | Words hyphenated at a line break are not detected; no text recognition (OCR) |
 | Performance efficiency | ● | Files are processed one after another |
 | Compatibility | ◐ | No machine-readable output (CSV/JSON); rendering only checked automatically |
-| Interaction capability | ◐ | Window in German only; little screen-reader support (Tk) |
+| Interaction capability | ◐ | Little screen-reader support (Tk) |
 | Reliability | ● | – |
 | Security | ● | Programs not code-signed; PDF libraries run without a sandbox |
 | Maintainability | ● | – |
@@ -39,7 +39,7 @@ version that affects one of the characteristics.
 | --- | --- | --- | --- |
 | Time behaviour | ● | Counting ~4 ms, highlighting ~55 ms per densely filled page (500 pages: 2 s and 28 s); search time independent of the size of the word list (`scripts/benchmark.py`, README) | Several files are processed one after another. |
 | Resource utilisation | ● | Counting ~40 MB regardless of the number of matches; highlighting ~7.5 KB per highlight; small highlighted files thanks to shared appearance streams | With extremely many matches (100,000) ~900 MB. |
-| Capacity | ● | Maximum quantities defined and tested (`tests/test_mengengeruest.py`): 500 pages, 100,000 highlights, 2,000 matches per page, 100 files, 30,000 spellings; input limits enforce 500 pages / 200 MB (configurable) | – |
+| Capacity | ● | Maximum quantities defined and tested (`tests/test_mengengeruest.py`): 500 pages, 100,000 highlights, 2,000 matches per page, 100 files, 30,000 spellings; input limits enforce 500 pages / 200 MB (configurable on the command line) | – |
 
 ## Compatibility – ◐
 
@@ -56,10 +56,10 @@ version that affects one of the characteristics.
 
 | Subcharacteristic | Rating | Evidence | Gaps |
 | --- | --- | --- | --- |
-| Learnability | ● | Window with sensible defaults (languages, output folder next to the PDFs); README with examples; two example documents | – |
+| Learnability | ● | English window with sensible defaults (languages, output folder `Documents/WeakWords`, fixed input limits); README with examples; two example documents | – |
 | Operability | ● | Program without Python installation; window stays responsive during the analysis; progress bar; keyboard shortcuts (Ctrl+O, Ctrl+Shift+O, Ctrl+Enter) | – |
 | User error protection | ◐ | Inputs are checked before starting; the tool's own result files are never analysed again, even if input and output folder are the same; input limits | Existing results are overwritten without asking. |
-| Inclusivity | ◐ | Fully keyboard-operable; system font and colours | **Screen readers:** Tk exposes little information to screen readers. Window in German only. |
+| Inclusivity | ◐ | Fully keyboard-operable; system font and colours | **Screen readers:** Tk exposes little information to screen readers. Log messages in the window are in German. |
 | Self-descriptiveness | ● | Status line, log in the window, clear messages (e.g. “password-protected”, “x of y pages without text”) | – |
 
 ## Reliability – ●
@@ -96,7 +96,7 @@ version that affects one of the characteristics.
 | Reusability | ● | Command line and window share the same processing (`processing.py`) | – |
 | Analysability | ● | Type hints (mypy strict), logging, `CHANGELOG.md`, `CONTRIBUTING.md`, comments on non-obvious decisions | – |
 | Modifiability | ● | Terms, variants and languages via YAML without code; version and dependencies each defined in one place (checked by tests); pre-commit | Report languages are defined in code. |
-| Testability | ● | 121 tests including the window, capacity tests, benchmark script | – |
+| Testability | ● | 124 tests including the window, capacity tests, benchmark script | – |
 
 ## Flexibility – ●
 
@@ -132,6 +132,6 @@ defects in the later product.
 3. **Code-sign the programs** (Windows Authenticode, Apple notarisation) –
    removes the start-up warnings; requires paid certificates.
 4. **Process several files in parallel** – about 3–4× faster with many files.
-5. **English window** and a confirmation before overwriting existing results.
+5. **Confirmation before overwriting** existing results; English log messages.
 6. **Check the rendering manually** in Acrobat Reader, macOS Preview and a
    browser once per release.
