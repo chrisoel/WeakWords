@@ -16,6 +16,12 @@ Diese Datei ist die einzige Änderungshistorie, auch für die Weak-Words-Liste.
   fertige Programmdateien für Windows, macOS und Linux hängen am GitHub-Release.
 - Zusammenfassung auf Deutsch oder Englisch (`--report-language`); ohne Angabe
   Deutsch, sobald deutsche Weak-Words geprüft werden, sonst Englisch.
+- Grenzen für die Eingabe: PDFs über 500 Seiten oder 200 MB werden übersprungen
+  und gemeldet (`--max-pages`, `--max-megabytes`, im Fenster einstellbar;
+  0 = unbegrenzt).
+- Sicherheit: wöchentliche Prüfung auf bekannte Schwachstellen (pip-audit),
+  Code-Analyse mit CodeQL, `SECURITY.md`; Releases mit `SHA256SUMS` und
+  GitHub-Herkunftsnachweis; GitHub Actions auf feste Commits gepinnt.
 - Englisches Beispieldokument `data/input/testdatei_englisch.pdf` (ersetzt die
   inhaltsgleiche Kopie `testdatei_b.pdf`).
 

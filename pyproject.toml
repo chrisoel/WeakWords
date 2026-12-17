@@ -25,6 +25,7 @@ dev = [
     "mypy>=1.10",
     "types-PyYAML>=6.0",
     "pre-commit>=3.5",
+    "pip-audit>=2.7",
     "cyclonedx-bom>=7.3",
 ]
 

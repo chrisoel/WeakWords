@@ -40,6 +40,24 @@ def test_main_writes_report_in_requested_language(input_dir, tmp_path):
     assert "Weak words found in total: 2" in summary("deutsch")
 
 
+def test_main_applies_limits(input_dir, tmp_path, capsys):
+    output_dir = tmp_path / "output"
+    arguments = ["-i", str(input_dir), "-o", str(output_dir)]
+
+    assert cli.main([*arguments, "--max-pages", "0", "--max-megabytes", "0"]) == 0
+    assert cli.main([*arguments, "--max-megabytes", "200", "--max-pages", "0"]) == 0
+    capsys.readouterr()
+    small_limit = [*arguments, "--max-megabytes", "0", "--max-pages", "1"]
+    assert cli.main(small_limit) == 0  # beide Testdateien haben eine Seite
+
+
+@pytest.mark.parametrize("value", ["-1", "viele"])
+def test_main_rejects_invalid_limit(capsys, value):
+    with pytest.raises(SystemExit):
+        cli.main(["--max-pages", value])
+    assert f"ganze Zahl ab 0 erwartet, nicht '{value}'" in capsys.readouterr().err
+
+
 def test_main_rejects_unknown_report_language(capsys):
     with pytest.raises(SystemExit):
         cli.main(["-r", "klingonisch"])

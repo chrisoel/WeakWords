@@ -2,6 +2,7 @@ from pathlib import Path
 
 from pdf_helpers import read_annotations, read_text
 
+from weakwords.pdf_processor import InputLimits
 from weakwords.processing import OutputOptions, find_pdf_files, process_files
 
 TEXT = "This often works. Das ist oft einfach zu bedienen."
@@ -93,3 +94,17 @@ def test_process_files_continues_after_error(tmp_path, make_pdf, weak_words, cap
     assert progress == [("a.pdf", False), ("b.PDF", True)]
     assert "Fehler beim Verarbeiten der Datei a.pdf" in caplog.text
     assert (output_dir / "b_weak_words_marked.pdf").is_file()
+
+
+def test_process_files_skips_files_over_the_limits(tmp_path, make_pdf, weak_words, caplog):
+    small = make_pdf("oft", name="klein.pdf")
+    large = make_pdf("oft", "oft", name="gross.pdf")
+    options = OutputOptions(tmp_path / "output", ("deutsch",), limits=InputLimits(max_pages=1))
+
+    assert process_files([large, small], weak_words, options) == (1, 1)
+    assert "Datei gross.pdf übersprungen: Das PDF hat 2 Seiten" in caplog.text
+    assert "Traceback" not in caplog.text
+    assert sorted(path.name for path in (tmp_path / "output").iterdir()) == [
+        "klein_weak_words_findings_deutsch.pdf",
+        "klein_weak_words_marked.pdf",
+    ]

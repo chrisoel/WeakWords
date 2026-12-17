@@ -8,7 +8,12 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from weakwords.config import logger
-from weakwords.pdf_processor import highlight_weak_words_in_pdf
+from weakwords.pdf_processor import (
+    DEFAULT_LIMITS,
+    InputLimits,
+    InputTooLargeError,
+    highlight_weak_words_in_pdf,
+)
 from weakwords.summary_generator import default_report_language, save_summary_as_pdf
 from weakwords.weak_words_loader import WeakWords
 
@@ -24,6 +29,7 @@ class OutputOptions:
     languages: tuple[str, ...]
     apply_marking: bool = True
     report_language: str | None = None  # None: passend zu ``languages``
+    limits: InputLimits = DEFAULT_LIMITS
 
     @property
     def summary_language(self) -> str:
@@ -67,6 +73,7 @@ def process_files(
                 pdf_file,
                 weak_words,
                 options.marked_pdf(pdf_file) if options.apply_marking else None,
+                options.limits,
             )
             save_summary_as_pdf(
                 pdf_file,
@@ -76,6 +83,9 @@ def process_files(
                 language=options.summary_language,
             )
             succeeded = True
+        except InputTooLargeError as error:
+            logger.error("Datei %s übersprungen: %s", pdf_file.name, error)
+            succeeded = False
         except Exception:
             logger.exception("Fehler beim Verarbeiten der Datei %s", pdf_file.name)
             succeeded = False

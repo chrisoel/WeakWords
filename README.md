@@ -76,6 +76,8 @@ Optionen:
 | `-r`, `--report-language` | Sprache der Zusammenfassung (`deutsch`, `english`) | `deutsch`, wenn deutsche Weak-Words geprüft werden, sonst `english` |
 | `-w`, `--weak-words-file` | eigene YAML-Datei mit Weak-Words | `weakwords/weak_words.yaml` |
 | `--no-marking` | nur zählen, kein markiertes PDF erzeugen | aus |
+| `--max-pages` | größere PDFs überspringen (`0` = unbegrenzt) | `500` |
+| `--max-megabytes` | größere PDFs überspringen (`0` = unbegrenzt) | `200` |
 | `--log-file` | Protokoll zusätzlich in eine Datei schreiben | aus |
 | `-v`, `--verbose` | ausführliche Ausgabe | aus |
 
@@ -159,6 +161,7 @@ pre-commit install
 | Formatierung | `ruff format .` |
 | Typprüfung (strict) | `mypy` |
 | Alle Prüfungen vor dem Commit | `pre-commit run --all-files` |
+| Bekannte Schwachstellen prüfen | `pip-audit -r requirements.txt -r requirements-dev.txt` |
 | Programmdatei bauen | `pip install pyinstaller && python scripts/build_executable.py` |
 | SBOM neu erzeugen | `./scripts/generate_sbom.sh` |
 | Performance messen | `python scripts/benchmark.py [Seitenzahlen ...]` |
@@ -200,6 +203,18 @@ Für diese Höchstmengen ist das Tool ausgelegt und getestet (`tests/test_mengen
 Die Tests prüfen zusätzlich, dass jede Trefferzahl exakt stimmt: Die erwartete Zahl wird unabhängig aus dem Text berechnet, aus dem das Test-PDF erzeugt wurde. Die Grenzwerte haben großzügigen Abstand zu den gemessenen Werten (z. B. Markieren ~40 ms je Seite, ~7,5 KB Speicher je Markierung), damit langsamere CI-Rechner sie nicht reißen.
 
 Größter Speicherverbraucher sind die Markierungen: pikepdf hält sie bis zum Speichern im Arbeitsspeicher. 100.000 Markierungen brauchen daher rund 900 MB; ein typisches Dokument mit einigen tausend Markierungen kommt mit unter 100 MB aus. Nur zählen (`--no-marking`) braucht unabhängig von der Trefferzahl rund 40 MB.
+
+---
+
+## 🔒 Sicherheit
+
+- Alles läuft lokal, ohne Netzwerkzugriffe; Dokumente verlassen den Rechner nicht.
+- PDFs über 500 Seiten oder 200 MB werden übersprungen (Grenzen änderbar), damit einzelne Dateien den Rechner nicht auslasten.
+- **Das markierte PDF wird nicht bereinigt:** Es ist eine Kopie des Originals; enthaltenes JavaScript, eingebettete Dateien oder Links bleiben erhalten.
+- Abhängigkeiten werden bei jedem Push und wöchentlich mit pip-audit auf bekannte Schwachstellen geprüft, der Code mit CodeQL.
+- Releases enthalten `SHA256SUMS` und einen Herkunftsnachweis von GitHub (`gh attestation verify <Datei> --repo chrisoel/WeakWords`).
+
+Schwachstellen bitte vertraulich melden, siehe [SECURITY.md](SECURITY.md).
 
 ---
 

@@ -9,6 +9,7 @@ from collections import Counter
 from collections.abc import Iterable, Sequence
 from contextlib import nullcontext
 from pathlib import Path
+from typing import NamedTuple
 
 import pikepdf
 import pypdfium2 as pdfium
@@ -24,6 +25,44 @@ HIGHLIGHT_COLOR = (1, 1, 0)
 # Zeichen gelten als eine Zeile, wenn ihre Unterkanten höchstens so weit
 # auseinanderliegen (in Punkt).
 SAME_LINE_TOLERANCE = 1.0
+
+
+class InputLimits(NamedTuple):
+    """Höchstgrenzen für ein Eingabe-PDF; 0 heißt unbegrenzt.
+
+    Sie schützen vor Dateien, die übermäßig viel Speicher oder Zeit kosten
+    würden (versehentlich oder absichtlich). Die Standardwerte entsprechen dem
+    getesteten Mengengerüst (tests/test_mengengeruest.py).
+    """
+
+    max_pages: int = 500
+    max_megabytes: int = 200
+
+
+DEFAULT_LIMITS = InputLimits()
+
+
+class InputTooLargeError(ValueError):
+    """Das PDF überschreitet eine der ``InputLimits``."""
+
+
+def _check_size(input_file: str | Path, limits: InputLimits) -> None:
+    megabytes = Path(input_file).stat().st_size / 1_000_000
+    if limits.max_megabytes and megabytes > limits.max_megabytes:
+        raise InputTooLargeError(
+            f"Die Datei ist {megabytes:.0f} MB groß; erlaubt sind höchstens "
+            f"{limits.max_megabytes} MB (Grenze änderbar)."
+        )
+
+
+def _check_pages(page_count: int, limits: InputLimits) -> None:
+    if limits.max_pages and page_count > limits.max_pages:
+        raise InputTooLargeError(
+            f"Das PDF hat {page_count} Seiten; erlaubt sind höchstens "
+            f"{limits.max_pages} Seiten (Grenze änderbar)."
+        )
+
+
 # Ausdruck, der nie passt: für eine leere Wortliste.
 NO_MATCH = re.compile(r"(?!)")
 
@@ -203,7 +242,10 @@ class _HighlightWriter:
 
 
 def highlight_weak_words_in_pdf(
-    input_file: str | Path, weak_words: WeakWords, output_file: str | Path | None = None
+    input_file: str | Path,
+    weak_words: WeakWords,
+    output_file: str | Path | None = None,
+    limits: InputLimits = DEFAULT_LIMITS,
 ) -> Findings:
     """Zählt die Weak-Words in einem PDF und markiert sie optional.
 
@@ -211,13 +253,17 @@ def highlight_weak_words_in_pdf(
     Kommentar des Begriffs versehen und das Ergebnis dort gespeichert.
 
     Gibt die ``Findings`` zurück: die Treffer je Kategorie und je ``WeakWord``.
+    Überschreitet das PDF die ``limits``, wird ``InputTooLargeError`` ausgelöst,
+    bevor etwas geschrieben wird.
     """
     logger.debug("Verarbeite PDF: %s", input_file)
+    _check_size(input_file, limits)
     regex, lookup = build_matcher(weak_words)
     findings = Findings(Counter(), Counter())
 
     document = pdfium.PdfDocument(input_file)
     try:
+        _check_pages(len(document), limits)
         with pikepdf.open(input_file) if output_file is not None else nullcontext() as pdf:
             writer = _HighlightWriter(pdf) if pdf is not None else None
             for page_index in range(len(document)):

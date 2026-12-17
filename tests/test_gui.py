@@ -162,6 +162,14 @@ def test_choose_files_folder_and_output(app, dialogs, pdfs, tmp_path):
             ),
             "mindestens eine Sprache",
         ),
+        (
+            lambda app, pdfs: (app.add_files(pdfs), app.max_pages.set("viele")),
+            "ganze Zahl ab 0",
+        ),
+        (
+            lambda app, pdfs: (app.add_files(pdfs), app.max_megabytes.set("-5")),
+            "ganze Zahl ab 0",
+        ),
     ],
 )
 def test_start_checks_inputs(app, dialogs, pdfs, prepare, message):
@@ -200,6 +208,8 @@ def test_report_language_and_without_marking(app, pdfs, tmp_path):
     app.language_vars["deutsch"].set(False)
     app.report_language.set("english")
     app.apply_marking.set(False)
+    app.max_pages.set(" 1 ")
+    app.max_megabytes.set("0")
 
     app.start()
     wait(app)
@@ -282,3 +292,16 @@ def test_module_entry_point_opens_and_closes_window(monkeypatch):
     assert windows == [f"Weak-Words Analysis Tool {gui.__version__}"]
     assert logger.handlers == handlers
     assert "weakwords.gui" in sys.modules
+
+
+def test_limits_skip_large_files(app, pdfs, make_pdf, tmp_path):
+    large = make_pdf(TEXT, TEXT, name="input/gross.pdf")
+    app.add_files([large, *pdfs])
+    app.output_folder.set(str(tmp_path / "output"))
+    app.max_pages.set("1")
+
+    app.start()
+    wait(app)
+
+    assert app.status.get() == "Fertig: 2 Datei(en) verarbeitet, 1 fehlgeschlagen."
+    assert "Datei gross.pdf übersprungen" in app.log.get("1.0", tk.END)

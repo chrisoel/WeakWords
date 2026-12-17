@@ -9,7 +9,10 @@ from pdf_helpers import read_annotations
 from weakwords.config import DEFAULT_LANGUAGES, WEAK_WORDS_FILE
 from weakwords.pdf_processor import (
     ANNOTATION_TITLE,
+    DEFAULT_LIMITS,
     NO_MATCH,
+    InputLimits,
+    InputTooLargeError,
     _document_spellings,
     build_matcher,
     highlight_weak_words_in_pdf,
@@ -227,3 +230,27 @@ def test_invalid_pdf_raises(tmp_path, weak_words):
     broken.write_text("kein PDF", encoding="utf-8")
     with pytest.raises(pdfium.PdfiumError):
         highlight_weak_words_in_pdf(broken, weak_words)
+
+
+def test_limits_reject_too_many_pages(make_pdf, tmp_path, weak_words):
+    pdf = make_pdf("oft", "oft", "oft")
+    output = tmp_path / "markiert.pdf"
+
+    with pytest.raises(InputTooLargeError, match="3 Seiten; erlaubt sind höchstens 2"):
+        highlight_weak_words_in_pdf(pdf, weak_words, output, InputLimits(max_pages=2))
+
+    assert not output.exists()
+    unlimited = highlight_weak_words_in_pdf(pdf, weak_words, limits=InputLimits(0, 0))
+    assert sum(unlimited.category_counts.values()) == 3
+
+
+def test_limits_reject_too_large_file_before_opening(tmp_path, weak_words):
+    big = tmp_path / "gross.pdf"
+    big.write_bytes(b"%PDF-1.7\n" + b"0" * 1_100_000)  # kein gültiges PDF: wird nie geöffnet
+
+    with pytest.raises(InputTooLargeError, match="1 MB groß; erlaubt sind höchstens 1 MB"):
+        highlight_weak_words_in_pdf(big, weak_words, limits=InputLimits(max_megabytes=1))
+
+
+def test_default_limits_match_mengengeruest():
+    assert InputLimits(max_pages=500, max_megabytes=200) == DEFAULT_LIMITS

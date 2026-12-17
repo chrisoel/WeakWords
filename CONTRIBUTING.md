@@ -67,6 +67,12 @@ Abschnitt „Unveröffentlicht“ bzw. die nächste Version in `CHANGELOG.md`.
 
 - Die ruff-Version in `.pre-commit-config.yaml` an `requirements-dev.txt`
   angleichen.
+- GitHub Actions sind auf feste Commits gepinnt (`@<sha> # vX.Y.Z`);
+  Dependabot aktualisiert Hash und Kommentar gemeinsam. Neue Actions ebenso
+  einbinden.
+- Meldet pip-audit eine Schwachstelle, die betroffene Abhängigkeit sofort
+  aktualisieren und ein neues Release erstellen – die Programmdateien enthalten
+  die alte Version sonst weiter.
 
 ## Release erstellen
 

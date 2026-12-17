@@ -19,6 +19,7 @@ from typing import cast
 
 from weakwords import __version__
 from weakwords.config import DEFAULT_LANGUAGES, LOG_FORMAT, WEAK_WORDS_FILE, logger
+from weakwords.pdf_processor import DEFAULT_LIMITS, InputLimits
 from weakwords.processing import OutputOptions, find_pdf_files, process_files
 from weakwords.summary_generator import REPORT_LANGUAGES
 from weakwords.weak_words_loader import load_weak_words, read_languages
@@ -43,10 +44,11 @@ class _QueueHandler(logging.Handler):
 def open_folder(path: Path) -> None:
     """Öffnet einen Ordner im Dateimanager des Betriebssystems."""
     if sys.platform == "win32":
-        os.startfile(path)
+        os.startfile(path.resolve())
     else:
         command = "open" if sys.platform == "darwin" else "xdg-open"
-        subprocess.run([command, str(path)], check=False)
+        # Absoluter Pfad: beginnt nie mit "-" und wird daher nie als Option gelesen.
+        subprocess.run([command, str(path.resolve())], check=False)
 
 
 def _rank(language: str) -> int:
@@ -74,6 +76,8 @@ class WeakWordsApp:
         self.output_folder = tk.StringVar()
         self.report_language = tk.StringVar(value=AUTOMATIC)
         self.apply_marking = tk.BooleanVar(value=True)
+        self.max_pages = tk.StringVar(value=str(DEFAULT_LIMITS.max_pages))
+        self.max_megabytes = tk.StringVar(value=str(DEFAULT_LIMITS.max_megabytes))
         self.status = tk.StringVar(value="PDF-Dateien hinzufügen und Analyse starten.")
         self.language_vars: dict[str, tk.BooleanVar] = {}
 
@@ -89,7 +93,7 @@ class WeakWordsApp:
         frame.columnconfigure(0, pad=12)
         frame.columnconfigure(1, weight=1)
         frame.rowconfigure(0, weight=1)
-        frame.rowconfigure(7, weight=1)
+        frame.rowconfigure(8, weight=1)
 
         ttk.Label(frame, text="PDF-Dateien").grid(row=0, column=0, sticky="nw", pady=4)
         self.file_list = tk.Listbox(frame, height=6)
@@ -132,8 +136,18 @@ class WeakWordsApp:
             options, text="Fundstellen im PDF markieren", variable=self.apply_marking
         ).pack(side=tk.LEFT, padx=(16, 0))
 
+        ttk.Label(frame, text="Höchstens").grid(row=5, column=0, sticky="w", pady=4)
+        limits = ttk.Frame(frame)
+        limits.grid(row=5, column=1, columnspan=2, sticky="w", pady=4)
+        for variable, unit in ((self.max_pages, "Seiten"), (self.max_megabytes, "MB je PDF")):
+            ttk.Spinbox(
+                limits, textvariable=variable, from_=0, to=100_000, increment=100, width=8
+            ).pack(side=tk.LEFT)
+            ttk.Label(limits, text=unit).pack(side=tk.LEFT, padx=(4, 16))
+        ttk.Label(limits, text="(0 = unbegrenzt)").pack(side=tk.LEFT)
+
         actions = ttk.Frame(frame)
-        actions.grid(row=5, column=0, columnspan=3, sticky="ew", pady=(12, 4))
+        actions.grid(row=6, column=0, columnspan=3, sticky="ew", pady=(12, 4))
         self.start_button = ttk.Button(actions, text="Analyse starten", command=self.start)
         self.start_button.pack(side=tk.LEFT)
         self.open_button = ttk.Button(
@@ -144,10 +158,10 @@ class WeakWordsApp:
         self.progress.pack(side=tk.LEFT, fill=tk.X, expand=True)
 
         ttk.Label(frame, textvariable=self.status).grid(
-            row=6, column=0, columnspan=3, sticky="w", pady=4
+            row=7, column=0, columnspan=3, sticky="w", pady=4
         )
         self.log = scrolledtext.ScrolledText(frame, height=8, state=tk.DISABLED, wrap=tk.WORD)
-        self.log.grid(row=7, column=0, columnspan=3, sticky="nsew")
+        self.log.grid(row=8, column=0, columnspan=3, sticky="nsew")
 
     def _load_languages(self) -> None:
         """Zeigt die Sprachen der gewählten Weak-Words-Liste zur Auswahl an."""
@@ -221,6 +235,8 @@ class WeakWordsApp:
             problem = "Bitte einen Ausgabeordner wählen."
         elif not languages:
             problem = "Bitte mindestens eine Sprache auswählen."
+        elif not all(var.get().strip().isdigit() for var in (self.max_pages, self.max_megabytes)):
+            problem = "Seiten und MB bitte als ganze Zahl ab 0 angeben (0 = unbegrenzt)."
         if problem:
             messagebox.showwarning("Eingaben unvollständig", problem, parent=self.root)
             return None
@@ -230,6 +246,7 @@ class WeakWordsApp:
             languages=languages,
             apply_marking=self.apply_marking.get(),
             report_language=None if report_language == AUTOMATIC else report_language,
+            limits=InputLimits(int(self.max_pages.get()), int(self.max_megabytes.get())),
         )
 
     def start(self) -> None:

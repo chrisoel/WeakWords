@@ -18,9 +18,20 @@ from weakwords.config import (
     logger,
     setup_logging,
 )
+from weakwords.pdf_processor import DEFAULT_LIMITS, InputLimits
 from weakwords.processing import OutputOptions, find_pdf_files, process_files
 from weakwords.summary_generator import REPORT_LANGUAGES
 from weakwords.weak_words_loader import load_weak_words
+
+
+def _non_negative(text: str) -> int:
+    try:
+        value = int(text)
+    except ValueError:
+        value = -1
+    if value < 0:
+        raise argparse.ArgumentTypeError(f"ganze Zahl ab 0 erwartet, nicht '{text}'")
+    return value
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -59,6 +70,18 @@ def build_parser() -> argparse.ArgumentParser:
         "--no-marking", action="store_true", help="nur zählen, kein markiertes PDF erzeugen"
     )
     parser.add_argument(
+        "--max-pages",
+        type=_non_negative,
+        default=DEFAULT_LIMITS.max_pages,
+        help="größere PDFs überspringen; 0 = unbegrenzt (Standard: %(default)s)",
+    )
+    parser.add_argument(
+        "--max-megabytes",
+        type=_non_negative,
+        default=DEFAULT_LIMITS.max_megabytes,
+        help="größere PDFs überspringen; 0 = unbegrenzt (Standard: %(default)s)",
+    )
+    parser.add_argument(
         "--log-file", type=Path, help="Protokoll zusätzlich in diese Datei schreiben"
     )
     parser.add_argument("-v", "--verbose", action="store_true", help="ausführliche Ausgabe")
@@ -86,6 +109,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         languages=tuple(args.languages),
         apply_marking=not args.no_marking,
         report_language=args.report_language,
+        limits=InputLimits(args.max_pages, args.max_megabytes),
     )
     processed, failed = process_files(find_pdf_files(args.input_dir), weak_words, options)
     logger.info("Fertig: %d Datei(en) verarbeitet, %d fehlgeschlagen.", processed, failed)
