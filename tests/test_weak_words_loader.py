@@ -15,6 +15,12 @@ def test_normalize_collapses_whitespace_and_case():
     assert normalize("  In  der\nZUKUNFT ") == "in der zukunft"
 
 
+def test_normalize_treats_umlauts_like_their_transliteration():
+    assert normalize("Häufig") == normalize("haeufig") == normalize("HAEUFIG") == "haeufig"
+    assert normalize("Größer") == normalize("groesser") == normalize("GRÖSSER") == "groesser"
+    assert normalize("Übersichtlich") == normalize("Uebersichtlich")
+
+
 def test_patterns_contain_term_and_variants():
     word = WeakWord("Oft", "Wie oft?", "Menge", ("Oftmals",))
     assert word.patterns == ("Oft", "Oftmals")

@@ -13,6 +13,7 @@ Das **Weak-Words Analysis Tool** ist ein Python-Tool zur automatisierten Analyse
 - **Automatisches Markieren**: Fundstellen werden im PDF hervorgehoben; jede Markierung trägt den erklärenden Kommentar des Begriffs.
 - **Zusammenfassung**: Die Ergebnisse werden je Kategorie und Begriff in einer separaten PDF-Datei aufgelistet.
 - **Präzise Treffer**: Es zählen nur ganze Wörter (kein Treffer für „oft“ in „Software“), der längste Begriff gewinnt („Einfach zu bedienen“ vor „Einfach“), und jede Textstelle wird genau einmal gezählt.
+- **Umlaute in jeder Schreibweise**: „häufig“ wird auch als „haeufig“ oder „HAEUFIG“ erkannt, „größer“ auch als „groesser“, „grösser“ oder „GRÖSSER“.
 - **Einfache Erweiterbarkeit**: Die Liste der Weak-Words liegt in einer YAML-Datei und kann um Begriffe, Varianten und Sprachen ergänzt werden.
 
 ---
@@ -83,6 +84,7 @@ deutsch:
 - Ein Begriff ist entweder direkt mit seinem Kommentar oder mit `comment` und `variants` angegeben.
 - `variants` nimmt flektierte Formen, Abkürzungen und Synonyme auf; Treffer werden unter dem Begriff gezählt.
 - Die Suche ignoriert Groß-/Kleinschreibung und Zeilenumbrüche innerhalb mehrteiliger Begriffe.
+- Umlaute und „ß“ müssen nur einmal eingetragen werden: Die Ersatzschreibungen („ae“, „oe“, „ue“, „ss“) werden automatisch erkannt und demselben Begriff zugeordnet.
 - Jede Schreibweise darf je Sprache nur einmal vorkommen. Kommt sie in mehreren geladenen Sprachen vor (z. B. „Robust“), zählt sie für die zuerst genannte Sprache.
 
 Kategorien (deutsch; die englische Liste ist analog aufgebaut):
@@ -125,6 +127,7 @@ pip install -r requirements-dev.txt
 | Formatierung | `ruff format .` |
 | SBOM neu erzeugen | `./scripts/generate_sbom.sh` |
 | Performance messen | `python scripts/benchmark.py [Seitenzahlen ...]` |
+| Mengengerüst-Tests (Höchstmengen, ~1 Minute) | `pytest -m mengengeruest --no-cov` |
 
 Die Tests prüfen auch die mitgelieferte YAML-Datei (keine doppelten Begriffe, nur darstellbare Zeichen) und ob die SBOM zu `requirements.txt` passt. Dieselben Schritte laufen in GitHub Actions (`.github/workflows/ci.yml`). Die Coverage-Tabelle jedes Laufs steht dort in der Job-Zusammenfassung. Das Coverage-Badge oben ist ein fester Wert: Er gilt, weil `fail_under = 100` in `pyproject.toml` die CI bei geringerer Abdeckung fehlschlagen lässt, und muss angepasst werden, falls diese Schwelle geändert wird.
 
@@ -136,15 +139,32 @@ Gemessen mit `python scripts/benchmark.py 1 10 50 200 500` (Python 3.13, 4 Kerne
 
 | Seiten | Treffer | Zählen | Markieren | je Seite | Zusammenfassung | Eingabe | Markiert |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 365 | 0,05 s | 0,10 s | 100 ms | 0,01 s | 3 KB | 29 KB |
-| 10 | 3.545 | 0,33 s | 0,95 s | 95 ms | 0,04 s | 26 KB | 208 KB |
-| 50 | 17.699 | 1,74 s | 3,77 s | 75 ms | 0,12 s | 128 KB | 996 KB |
-| 200 | 70.854 | 7,19 s | 17,13 s | 86 ms | 0,45 s | 512 KB | 3.934 KB |
-| 500 | 177.084 | 17,03 s | 41,01 s | 82 ms | 1,19 s | 1.278 KB | 9.779 KB |
+| 1 | 367 | 0,02 s | 0,06 s | 57 ms | 0,01 s | 3 KB | 29 KB |
+| 10 | 3.600 | 0,06 s | 0,48 s | 48 ms | 0,03 s | 26 KB | 211 KB |
+| 50 | 17.956 | 0,30 s | 2,09 s | 42 ms | 0,09 s | 128 KB | 1.008 KB |
+| 200 | 71.882 | 0,71 s | 8,92 s | 45 ms | 0,40 s | 512 KB | 3.985 KB |
+| 500 | 179.686 | 2,06 s | 27,60 s | 55 ms | 0,97 s | 1.278 KB | 9.910 KB |
 
-- Die Laufzeit wächst linear mit der Seitenzahl. Das Laden der Liste und der Aufbau des Suchmusters kosten einmalig rund 120 ms.
-- Gegenüber Version 2.x mit PyMuPDF ist das Markieren bei gleicher Eingabe rund 7× schneller (200 Seiten: 118 s → 17 s), und markierte PDFs sind rund 85 % kleiner (200 Seiten: 25 MB → 3,9 MB).
+- Die Laufzeit wächst linear mit der Seitenzahl. Das Laden der Liste und der Aufbau des Suchmusters kosten einmalig rund 140 ms.
+- Das Suchmuster ist als Präfixbaum aufgebaut; die Suchzeit hängt daher kaum von der Größe der Wortliste ab (30.000 Schreibweisen: ~1 ms je Seite).
+- Gegenüber Version 2.x mit PyMuPDF ist das Markieren bei gleicher Eingabe rund 13× schneller (200 Seiten: 118 s → 9 s), und markierte PDFs sind rund 85 % kleiner (200 Seiten: 25 MB → 4 MB).
 - `tests/test_performance.py` sichert das ab, ohne Zeiten zu messen: Die Textanalyse läuft einmal pro Seite, gleich große Markierungen teilen sich einen Darstellungsstrom, und die Ausgabe wird komprimiert gespeichert.
+
+### Mengengerüst
+
+Für diese Höchstmengen ist das Tool ausgelegt und getestet (`tests/test_mengengeruest.py`, in der CI als eigener Job):
+
+| Größe | Höchstmenge | Geprüfte Grenzwerte |
+| --- | ---: | --- |
+| Seiten je Dokument | 500 | Zählen < 50 ms, Markieren < 250 ms je Seite |
+| Markierungen je Dokument | 100.000 | Speicher < 150 MB + 12 KB je Markierung |
+| Treffer je Seite | 2.000 | alle Markierungen vorhanden und korrekt platziert |
+| PDF-Dateien je Lauf | 100 | alle verarbeitet, Zusammenfassungen vollständig |
+| Schreibweisen in der Wortliste | 30.000 | Suchmuster < 5 s, Suche < 20 ms je Seite |
+
+Die Tests prüfen zusätzlich, dass jede Trefferzahl exakt stimmt: Die erwartete Zahl wird unabhängig aus dem Text berechnet, aus dem das Test-PDF erzeugt wurde. Die Grenzwerte haben großzügigen Abstand zu den gemessenen Werten (z. B. Markieren ~40 ms je Seite, ~7,5 KB Speicher je Markierung), damit langsamere CI-Rechner sie nicht reißen.
+
+Größter Speicherverbraucher sind die Markierungen: pikepdf hält sie bis zum Speichern im Arbeitsspeicher. 100.000 Markierungen brauchen daher rund 900 MB; ein typisches Dokument mit einigen tausend Markierungen kommt mit unter 100 MB aus. Nur zählen (`--no-marking`) braucht unabhängig von der Trefferzahl rund 40 MB.
 
 ---
 

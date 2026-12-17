@@ -36,9 +36,18 @@ class WeakWord:
         return (self.term, *self.variants)
 
 
+# Ersatzschreibungen für Umlaute und "ß", wie sie ohne deutsche Tastatur üblich sind.
+TRANSLITERATION = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss"})
+
+
 def normalize(text):
-    """Vereinheitlicht Leerraum und Groß-/Kleinschreibung für Vergleiche."""
-    return " ".join(str(text).split()).casefold()
+    """Vereinheitlicht Text für Vergleiche.
+
+    Leerraum wird zu einzelnen Leerzeichen, Groß-/Kleinschreibung spielt keine
+    Rolle, und Umlaute gelten als gleich mit ihrer Ersatzschreibung: "Häufig",
+    "haeufig" und "HAEUFIG" ergeben dasselbe, ebenso "größer" und "groesser".
+    """
+    return " ".join(str(text).split()).casefold().translate(TRANSLITERATION)
 
 
 def _parse_entry(term, entry, category):

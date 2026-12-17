@@ -32,6 +32,18 @@ jobs:
           echo "## Coverage" >> "$GITHUB_STEP_SUMMARY"
           coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
 
+  mengengeruest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - name: Mengengerüst-Tests (Höchstmengen)
+        run: pytest -m mengengeruest --no-cov --durations=0
+
   sbom:
     runs-on: ubuntu-latest
     steps:

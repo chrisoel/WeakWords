@@ -13,7 +13,7 @@ import pypdfium2 as pdfium
 from pikepdf import Array, Dictionary, Name, Stream, String
 
 from weakwords.config import logger
-from weakwords.weak_words_loader import normalize
+from weakwords.weak_words_loader import TRANSLITERATION, normalize
 
 ANNOTATION_TITLE = "Weak-Words"
 HIGHLIGHT_COLOR = (1, 1, 0)
@@ -22,28 +22,77 @@ HIGHLIGHT_COLOR = (1, 1, 0)
 SAME_LINE_TOLERANCE = 1.0
 
 
+def _trie_pattern(spellings):
+    """Baut aus Schreibweisen einen regulären Ausdruck in Form eines Präfixbaums.
+
+    Gemeinsame Anfänge werden zusammengefasst ("oft" und "oftmals" ergibt
+    ``oft(?:mals)?``). Dadurch prüft die Suche an jeder Textstelle nur die
+    Zweige, die zum nächsten Zeichen passen, statt jede Schreibweise einzeln;
+    die Laufzeit hängt kaum noch von der Größe der Wortliste ab. Leerzeichen
+    stehen für beliebigen Leerraum, auch Zeilenumbrüche.
+    """
+    end = ""  # Schlüssel für "hier endet eine Schreibweise"; Zeichen sind nie leer
+    trie = {}
+    for spelling in spellings:
+        node = trie
+        for char in spelling:
+            node = node.setdefault(char, {})
+        node[end] = True
+
+    def pattern(node):
+        branches = [
+            (r"\s+" if char == " " else re.escape(char)) + pattern(child)
+            for char, child in sorted(node.items())
+            if char != end
+        ]
+        if not branches:
+            return ""
+        body = branches[0] if len(branches) == 1 else f"(?:{'|'.join(branches)})"
+        if end in node:
+            # Gierig: die längere Schreibweise hat Vorrang vor der kürzeren.
+            return f"(?:{body})?"
+        return body
+
+    return pattern(trie)
+
+
+def _document_spellings(spelling):
+    """Die Formen, in denen eine Schreibweise im Dokument stehen kann.
+
+    Neben der Schreibweise selbst sind das die Ersatzschreibung der Umlaute
+    ("häufig" -> "haeufig") und "ss" statt "ß" ("größer" -> "grösser", auch für
+    Großschreibung wie "GRÖSSER"). Die Suche ignoriert ohnehin Groß- und
+    Kleinschreibung; normalize() führt alle Formen auf denselben Schlüssel zurück.
+    """
+    spelling = " ".join(spelling.split()).lower()
+    return {spelling, spelling.replace("ß", "ss"), spelling.translate(TRANSLITERATION)}
+
+
 def build_matcher(weak_words):
     """Erzeugt einen regulären Ausdruck für alle Begriffe samt Nachschlagetabelle.
 
-    Längere Begriffe stehen vorn, damit z. B. "Einfach zu bedienen" Vorrang vor
-    "Einfach" hat und jede Textstelle nur einmal gezählt wird. Die Begriffe
+    Längere Begriffe haben Vorrang, damit z. B. "Einfach zu bedienen" vor
+    "Einfach" gewinnt und jede Textstelle nur einmal gezählt wird. Die Begriffe
     müssen als ganze Wörter vorkommen; Leerraum darf beliebig (auch als
-    Zeilenumbruch) auftreten.
+    Zeilenumbruch) auftreten. Groß-/Kleinschreibung spielt keine Rolle, und
+    Umlaute werden auch in Ersatzschreibung gefunden ("haeufig", "groesser").
+
+    Die Nachschlagetabelle ordnet ``normalize(Treffer)`` dem ``WeakWord`` zu.
     """
     lookup = {}
+    spellings = set()
     for words in weak_words.values():
         for word in words:
-            for pattern in word.patterns:
-                lookup.setdefault(normalize(pattern), word)
+            for spelling in word.patterns:
+                key = normalize(spelling)
+                if key not in lookup:
+                    lookup[key] = word
+                    spellings.update(_document_spellings(spelling))
 
     if not lookup:
         return None, lookup
 
-    alternatives = (
-        r"\s+".join(re.escape(part) for part in pattern.split())
-        for pattern in sorted(lookup, key=len, reverse=True)
-    )
-    regex = re.compile(rf"(?<!\w)(?:{'|'.join(alternatives)})(?!\w)", re.IGNORECASE)
+    regex = re.compile(rf"(?<!\w){_trie_pattern(spellings)}(?!\w)", re.IGNORECASE)
     return regex, lookup
 
 

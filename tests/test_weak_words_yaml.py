@@ -5,7 +5,7 @@ import yaml
 
 from weakwords.config import DEFAULT_LANGUAGES, WEAK_WORDS_FILE
 from weakwords.pdf_processor import build_matcher
-from weakwords.weak_words_loader import load_weak_words, normalize
+from weakwords.weak_words_loader import TRANSLITERATION, load_weak_words, normalize
 
 
 class UniqueKeyLoader(yaml.SafeLoader):
@@ -65,7 +65,21 @@ def test_all_spellings_are_found_as_whole_text(raw_data):
     regex, lookup = build_matcher(words)
 
     assert len(lookup) > 1500
-    for spelling, word in lookup.items():
-        match = regex.fullmatch(spelling)
-        assert match, f"'{spelling}' wird nicht gefunden"
-        assert normalize(match.group(0)) in {normalize(p) for p in word.patterns}
+    for entries in words.values():
+        for word in entries:
+            for spelling in word.patterns:
+                # So, wie die Schreibweise in einem Dokument stehen kann: auch in
+                # Großbuchstaben, mit Zeilenumbruch und in Ersatzschreibung.
+                transliterated = spelling.lower().translate(TRANSLITERATION)
+                variants = {
+                    spelling,
+                    spelling.upper(),
+                    "\n".join(spelling.split()),
+                    transliterated,
+                    transliterated.upper(),
+                }
+                for text in variants:
+                    match = regex.fullmatch(text)
+                    assert match, f"'{text}' wird nicht gefunden"
+                    # Die Schreibweise gehört dem zuerst geladenen Eintrag, der sie nennt.
+                    assert lookup[normalize(match.group(0))] is lookup[normalize(spelling)]

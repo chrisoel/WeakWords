@@ -1,14 +1,19 @@
+import random
+import re
+
 import pikepdf
 import pypdfium2 as pdfium
 import pytest
 from pdf_helpers import read_annotations
 
+from weakwords.config import DEFAULT_LANGUAGES, WEAK_WORDS_FILE
 from weakwords.pdf_processor import (
     ANNOTATION_TITLE,
+    _document_spellings,
     build_matcher,
     highlight_weak_words_in_pdf,
 )
-from weakwords.weak_words_loader import WeakWord
+from weakwords.weak_words_loader import WeakWord, load_weak_words, normalize
 
 
 def counts_by_term(weak_word_counts):
@@ -33,6 +38,75 @@ def test_matcher_prefers_longest_term_and_allows_line_breaks(weak_words):
     matches = [match.group(0) for match in regex.finditer("einfach zu\nbedienen und einfach")]
     assert matches == ["einfach zu\nbedienen", "einfach"]
     assert lookup["einfach zu bedienen"].term == "Einfach zu bedienen"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Größer",
+        "größer",
+        "GRÖSSER",
+        "grösser",
+        "groesser",
+        "GROESSER",
+        "Groesser",
+    ],
+)
+def test_matcher_finds_umlauts_sharp_s_and_transliteration(text):
+    word = WeakWord("Größer", "Größer als was?", "Vergleich")
+    regex, lookup = build_matcher({"Vergleich": [word]})
+    match = regex.fullmatch(text)
+    assert match
+    assert lookup[normalize(match.group(0))] is word
+
+
+def test_matcher_maps_transliterated_variants_to_their_term():
+    words = {
+        "Zeit": [WeakWord("Häufig", "Wie oft?", "Zeit", ("Häufige",))],
+        "Bedienung": [WeakWord("Übersichtlich", "Woran gemessen?", "Bedienung")],
+    }
+    regex, lookup = build_matcher(words)
+    found = [
+        lookup[normalize(m.group(0))].term
+        for m in regex.finditer(
+            "Das ist haeufig und HÄUFIGE Fehler, aber uebersichtlich. Haeufigkeit nicht."
+        )
+    ]
+    assert found == ["Häufig", "Häufig", "Übersichtlich"]
+
+
+def reference_matcher(weak_words):
+    """Die frühere, einfache Umsetzung: alle Schreibweisen als Alternativen."""
+    spellings = {
+        form
+        for words in weak_words.values()
+        for word in words
+        for spelling in word.patterns
+        for form in _document_spellings(spelling)
+    }
+    alternatives = (
+        r"\s+".join(re.escape(part) for part in spelling.split())
+        for spelling in sorted(spellings, key=len, reverse=True)
+    )
+    return re.compile(rf"(?<!\w)(?:{'|'.join(alternatives)})(?!\w)", re.IGNORECASE)
+
+
+def test_trie_matcher_finds_the_same_as_simple_alternation():
+    """Das Präfixbaum-Muster liefert dieselben Treffer wie die einfache Variante."""
+    words = load_weak_words(WEAK_WORDS_FILE, list(DEFAULT_LANGUAGES))
+    spellings = [s for entries in words.values() for word in entries for s in word.patterns]
+    rng = random.Random(7)
+    tokens = [*spellings, "Software", "oftmalig", "und", "the", ",", ".", "(", ")", "\r\n"]
+    text = " ".join(
+        rng.choice(spellings).upper() if rng.random() < 0.2 else rng.choice(tokens)
+        for _ in range(20_000)
+    )
+    regex, _ = build_matcher(words)
+
+    found = [match.span() for match in regex.finditer(text)]
+
+    assert len(found) > 5_000
+    assert found == [match.span() for match in reference_matcher(words).finditer(text)]
 
 
 def test_matcher_keeps_first_entry_for_duplicate_spelling():
