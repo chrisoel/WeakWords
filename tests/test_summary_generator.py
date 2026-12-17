@@ -1,21 +1,40 @@
 from collections import Counter
 
-import pymupdf
+import pypdfium2 as pdfium
+from pdf_helpers import read_text
+from reportlab.pdfbase.pdfmetrics import stringWidth
 
 from weakwords.summary_generator import FONT, save_summary_as_pdf, wrap_text
 from weakwords.weak_words_loader import WeakWord
 
 
 def read_pages(path):
-    with pymupdf.open(path) as document:
-        return [page.get_text() for page in document]
+    return read_text(path)
+
+
+def all_chars_inside_page(path):
+    document = pdfium.PdfDocument(path)
+    try:
+        for index in range(len(document)):
+            page = document[index]
+            width, height = page.get_size()
+            textpage = page.get_textpage()
+            for char in range(textpage.count_chars()):
+                left, bottom, right, top = textpage.get_charbox(char)
+                if not (0 <= left <= right <= width and 0 <= bottom <= top <= height):
+                    return False
+            textpage.close()
+            page.close()
+        return True
+    finally:
+        document.close()
 
 
 def test_wrap_text_respects_width():
     text = "Ein langer Kommentar " * 20
     lines = wrap_text(text, FONT, 8, 150)
     assert len(lines) > 1
-    assert all(pymupdf.get_text_length(line, FONT, 8) <= 150 for line in lines)
+    assert all(stringWidth(line, FONT, 8) <= 150 for line in lines)
     assert " ".join(lines) == " ".join(text.split())
 
 
@@ -56,7 +75,7 @@ def test_summary_without_findings(tmp_path, weak_words):
 
 
 def test_summary_wraps_long_comments_and_adds_pages(tmp_path):
-    comment = "Ein sehr ausführlicher Kommentar – mit „Sonderzeichen“ " * 6  # noqa: RUF001
+    comment = "Ein sehr ausführlicher Kommentar – mit „Sonderzeichen“ → ✓ " * 6  # noqa: RUF001
     words = [WeakWord(f"Begriff{i}", comment, "Lang") for i in range(40)]
     output = tmp_path / "zusammenfassung.pdf"
 
@@ -68,12 +87,11 @@ def test_summary_wraps_long_comments_and_adds_pages(tmp_path):
         output,
     )
 
-    with pymupdf.open(output) as document:
-        assert document.page_count > 1
-        for page in document:
-            for x0, y0, x1, y1, *_ in page.get_text("words"):
-                assert page.rect.contains(pymupdf.Rect(x0, y0, x1, y1))
-    text = "".join(read_pages(output))
+    pages = read_pages(output)
+    assert len(pages) > 1
+    assert all_chars_inside_page(output)
+    text = " ".join(pages)
     assert all(f"Begriff{i}: 1" in text for i in range(40))
-    # Zeichen außerhalb von Latin-1 werden ersetzt statt die Ausgabe zu zerstören.
-    assert "Kommentar ? mit ?Sonderzeichen?" in " ".join(text.split())
+    # Zeichen der Standardschrift bleiben erhalten, alle anderen werden ersetzt
+    # statt die Ausgabe zu zerstören.
+    assert "Kommentar – mit „Sonderzeichen“ ? ?" in text  # noqa: RUF001

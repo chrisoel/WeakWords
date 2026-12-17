@@ -2,8 +2,8 @@ import logging
 import runpy
 import sys
 
-import pymupdf
 import pytest
+from pdf_helpers import read_annotations, read_text
 
 import weakwords
 from weakwords import cli
@@ -36,10 +36,9 @@ def test_process_all_files_creates_marked_pdf_and_summary(input_dir, tmp_path, w
         "b_weak_words_findings_deutsch.pdf",
         "b_weak_words_marked.pdf",
     ]
-    with pymupdf.open(output_dir / "a_weak_words_marked.pdf") as document:
-        assert len(list(document[0].annots())) == 2
-    with pymupdf.open(output_dir / "a_weak_words_findings_deutsch.pdf") as document:
-        assert "Gefundene Weak-Words insgesamt: 2" in document[0].get_text()
+    assert len(read_annotations(output_dir / "a_weak_words_marked.pdf")) == 2
+    summary = read_text(output_dir / "a_weak_words_findings_deutsch.pdf")
+    assert "Gefundene Weak-Words insgesamt: 2" in summary[0]
 
 
 def test_process_all_files_without_marking(input_dir, tmp_path, weak_words):
@@ -80,8 +79,7 @@ def test_main_with_bundled_word_list(input_dir, tmp_path):
     assert logging.getLogger().level == logging.DEBUG
     assert "Fertig: 2 Datei(en) verarbeitet, 0 fehlgeschlagen." in log_file.read_text("utf-8")
     words = load_weak_words(WEAK_WORDS_FILE, ["english", "deutsch"])
-    with pymupdf.open(output_dir / "a_weak_words_marked.pdf") as document:
-        contents = [annotation.info["content"] for annotation in document[0].annots()]
+    contents = [a.content for a in read_annotations(output_dir / "a_weak_words_marked.pdf")]
     comments = {f"{w.term}: {w.comment}" for entries in words.values() for w in entries}
     assert len(contents) == 3
     assert set(contents) <= comments

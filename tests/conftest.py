@@ -1,7 +1,7 @@
 import logging
 
-import pymupdf
 import pytest
+from reportlab.pdfgen.canvas import Canvas
 
 from weakwords.weak_words_loader import WeakWord
 
@@ -21,14 +21,17 @@ def _restore_logging():
 
 @pytest.fixture
 def make_pdf(tmp_path):
-    """Erzeugt ein PDF; jeder übergebene Text wird zu einer Seite."""
+    """Erzeugt ein PDF; jeder Text wird zu einer Seite, "\\n" beginnt eine neue Zeile."""
 
     def _make_pdf(*pages, name="dokument.pdf"):
         path = tmp_path / name
-        with pymupdf.open() as document:
-            for text in pages:
-                document.new_page().insert_text((50, 72), text, fontsize=11)
-            document.save(path)
+        canvas = Canvas(str(path))
+        for text in pages:
+            canvas.setFont("Helvetica", 11)
+            for number, line in enumerate(text.split("\n")):
+                canvas.drawString(50, 780 - number * 14, line)
+            canvas.showPage()
+        canvas.save()
         return path
 
     return _make_pdf

@@ -1,7 +1,13 @@
-import pymupdf
+import pikepdf
+import pypdfium2 as pdfium
 import pytest
+from pdf_helpers import read_annotations
 
-from weakwords.pdf_processor import build_matcher, highlight_weak_words_in_pdf
+from weakwords.pdf_processor import (
+    ANNOTATION_TITLE,
+    build_matcher,
+    highlight_weak_words_in_pdf,
+)
 from weakwords.weak_words_loader import WeakWord
 
 
@@ -62,38 +68,69 @@ def test_marks_each_match_once_with_comment(make_pdf, weak_words, tmp_path):
 
     highlight_weak_words_in_pdf(pdf, weak_words, output)
 
-    with pymupdf.open(output) as document:
-        page = document[0]
-        annotations = list(page.annots())
-        assert [a.info["content"] for a in annotations] == [
-            "Oft: Wie oft genau?",
-            "Oft: Wie oft genau?",
-            "Einfach zu bedienen: Woran gemessen?",
-        ]
-        assert {a.type[1] for a in annotations} == {"Highlight"}
-        # "Software" enthält "oft", darf aber nicht markiert werden.
-        software = page.search_for("Software")[0]
-        assert not any(a.rect.intersects(software) for a in annotations)
-        # Das Komma hinter "oft," gehört nicht zur Markierung.
-        token = next(w for w in page.get_text("words") if w[4] == "oft,")
-        assert max(x for x, _ in annotations[0].vertices) < token[2] - 1
-        # Der mehrteilige Begriff wird als eine Markierung über drei Wörter gesetzt.
-        assert len(annotations[2].vertices) == 12
+    annotations = read_annotations(output)
+    assert [a.content for a in annotations] == [
+        "Oft: Wie oft genau?",
+        "Oft: Wie oft genau?",
+        "Einfach zu bedienen: Woran gemessen?",
+    ]
+    assert {(a.subtype, a.title) for a in annotations} == {("/Highlight", ANNOTATION_TITLE)}
+    # Markiert ist genau der Begriff: nicht "oft" in "Software", kein Komma.
+    assert [a.marked_text for a in annotations] == [["oft"], ["oft"], ["einfach zu bedienen"]]
 
 
-def test_marks_whole_token_if_fragment_is_not_found(make_pdf, weak_words, tmp_path, monkeypatch):
-    pdf = make_pdf("Das ist (oft) so.")
+def test_term_across_line_break_gets_one_rect_per_line(make_pdf, weak_words, tmp_path):
+    pdf = make_pdf("Das ist einfach zu\nbedienen und (oft) gut.")
     output = tmp_path / "markiert.pdf"
-    monkeypatch.setattr(pymupdf.Page, "search_for", lambda *args, **kwargs: [])
 
     highlight_weak_words_in_pdf(pdf, weak_words, output)
 
-    with pymupdf.open(output) as document:
-        page = document[0]
-        token = next(w for w in page.get_text("words") if w[4] == "(oft)")
-        (annotation,) = page.annots()
-        assert annotation.rect.contains(pymupdf.Rect(token[:4]))
-        assert min(x for x, _ in annotation.vertices) == pytest.approx(token[0])
+    first, second = read_annotations(output)
+    assert first.content.startswith("Einfach zu bedienen:")
+    assert first.marked_text == ["einfach zu", "bedienen"]
+    assert second.marked_text == ["oft"]
+
+
+def test_annotations_are_valid_and_drawn(make_pdf, weak_words, tmp_path):
+    pdf = make_pdf("oft oft usw.", "oft")
+    output = tmp_path / "markiert.pdf"
+
+    highlight_weak_words_in_pdf(pdf, weak_words, output)
+
+    with pikepdf.open(output) as document:
+        assert document.check_pdf_syntax() == []
+        for page in document.pages:
+            for annotation in page.obj.Annots:
+                assert annotation.is_indirect
+                assert annotation.P.objgen == page.obj.objgen
+                appearance = annotation.AP.N
+                assert str(appearance.Subtype) == "/Form"
+                assert str(appearance.Resources.ExtGState.GS0.BM) == "/Multiply"
+    # Gleich große Markierungen teilen sich einen Darstellungsstrom.
+    annotations = read_annotations(output)
+    assert len({a.appearance for a in annotations if a.content.startswith("Oft")}) == 1
+    assert len({a.appearance for a in annotations}) == 2
+
+
+def test_keeps_existing_annotations(make_pdf, weak_words, tmp_path):
+    pdf = make_pdf("Das ist oft so.")
+    with pikepdf.open(pdf, allow_overwriting_input=True) as document:
+        note = pikepdf.Dictionary(
+            Type=pikepdf.Name.Annot,
+            Subtype=pikepdf.Name.Text,
+            Rect=[10, 10, 20, 20],
+            Contents=pikepdf.String("Vorhandene Notiz"),
+        )
+        document.pages[0].obj.Annots = pikepdf.Array([document.make_indirect(note)])
+        document.save(pdf)
+    output = tmp_path / "markiert.pdf"
+
+    highlight_weak_words_in_pdf(pdf, weak_words, output)
+
+    assert [(a.subtype, a.content) for a in read_annotations(output)] == [
+        ("/Text", "Vorhandene Notiz"),
+        ("/Highlight", "Oft: Wie oft genau?"),
+    ]
 
 
 def test_empty_word_list_finds_nothing(make_pdf, tmp_path):
@@ -104,11 +141,11 @@ def test_empty_word_list_finds_nothing(make_pdf, tmp_path):
 
     assert not category_counts
     assert not weak_word_counts
-    assert output.is_file()
+    assert read_annotations(output) == []
 
 
 def test_invalid_pdf_raises(tmp_path, weak_words):
     broken = tmp_path / "kaputt.pdf"
     broken.write_text("kein PDF", encoding="utf-8")
-    with pytest.raises(pymupdf.FileDataError):
+    with pytest.raises(pdfium.PdfiumError):
         highlight_weak_words_in_pdf(broken, weak_words)

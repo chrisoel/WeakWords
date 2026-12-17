@@ -21,7 +21,9 @@ Das **Weak-Words Analysis Tool** ist ein Python-Tool zur automatisierten Analyse
 
 - Python 3.11 oder höher
 - Die Python-Pakete aus `requirements.txt`:
-  - `pymupdf` (PDF-Verarbeitung)
+  - `pypdfium2` (Text und Zeichenpositionen lesen, auf Basis von PDFium)
+  - `pikepdf` (Markierungen schreiben, auf Basis von qpdf)
+  - `reportlab` (Zusammenfassung erzeugen)
   - `pyyaml` (Laden der Weak-Words)
 
 ```bash
@@ -130,20 +132,19 @@ Die Tests prüfen auch die mitgelieferte YAML-Datei (keine doppelten Begriffe, n
 
 ## ⏱️ Performance
 
-Gemessen mit `python scripts/benchmark.py 1 10 50 200 500` (Python 3.13, 4 Kerne, Linux). Die Test-PDFs sind volle A4-Seiten mit rund 670 Wörtern und 190 Treffern je Seite – deutlich dichter als ein typisches Dokument, die Werte sind also eine Obergrenze.
+Gemessen mit `python scripts/benchmark.py 1 10 50 200 500` (Python 3.13, 4 Kerne, Linux). Die Test-PDFs sind volle A4-Seiten mit rund 365 Treffern je Seite – weit dichter als ein typisches Dokument, die Werte sind also eine Obergrenze.
 
 | Seiten | Treffer | Zählen | Markieren | je Seite | Zusammenfassung | Eingabe | Markiert |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 199 | 0,03 s | 0,15 s | 152 ms | 0,11 s | 2 KB | 79 KB |
-| 10 | 1.892 | 0,19 s | 1,59 s | 159 ms | 0,17 s | 19 KB | 411 KB |
-| 50 | 9.368 | 1,15 s | 8,35 s | 167 ms | 0,12 s | 94 KB | 944 KB |
-| 200 | 37.410 | 4,10 s | 34,15 s | 171 ms | 0,12 s | 375 KB | 2.838 KB |
-| 500 | 93.767 | 10,92 s | 84,98 s | 170 ms | 0,16 s | 942 KB | 6.648 KB |
+| 1 | 365 | 0,05 s | 0,10 s | 100 ms | 0,01 s | 3 KB | 29 KB |
+| 10 | 3.545 | 0,33 s | 0,95 s | 95 ms | 0,04 s | 26 KB | 208 KB |
+| 50 | 17.699 | 1,74 s | 3,77 s | 75 ms | 0,12 s | 128 KB | 996 KB |
+| 200 | 70.854 | 7,19 s | 17,13 s | 86 ms | 0,45 s | 512 KB | 3.934 KB |
+| 500 | 177.084 | 17,03 s | 41,01 s | 82 ms | 1,19 s | 1.278 KB | 9.779 KB |
 
-- Die Laufzeit wächst linear mit der Seitenzahl. Das Laden der Liste und der Aufbau des Suchmusters kosten einmalig rund 130 ms.
-- Den Großteil der Markierzeit verbraucht PyMuPDF beim Anlegen der Markierungen; dieser Anteil wächst mit der Zahl der Treffer pro Seite.
-- Gegenüber Version 2.0 ist das Markieren etwa doppelt so schnell (500 Seiten: 185 s → 85 s), und markierte PDFs sind rund 90 % kleiner (200 Seiten: 27 MB → 2,8 MB). Die Ergebnisse sind identisch.
-- `tests/test_performance.py` sichert das ab, ohne Zeiten zu messen: Die Textanalyse läuft einmal pro Seite, gleiche Teiltreffer werden pro Seite nur einmal gesucht, und die Ausgabe wird komprimiert gespeichert.
+- Die Laufzeit wächst linear mit der Seitenzahl. Das Laden der Liste und der Aufbau des Suchmusters kosten einmalig rund 120 ms.
+- Gegenüber Version 2.x mit PyMuPDF ist das Markieren bei gleicher Eingabe rund 7× schneller (200 Seiten: 118 s → 17 s), und markierte PDFs sind rund 85 % kleiner (200 Seiten: 25 MB → 3,9 MB).
+- `tests/test_performance.py` sichert das ab, ohne Zeiten zu messen: Die Textanalyse läuft einmal pro Seite, gleich große Markierungen teilen sich einen Darstellungsstrom, und die Ausgabe wird komprimiert gespeichert.
 
 ---
 
@@ -153,6 +154,19 @@ Unter [`sbom/weakwords.cdx.json`](sbom/weakwords.cdx.json) liegt eine Software B
 
 ---
 
-## Lizenzhinweis
+## Lizenz
 
-Dieses Projekt verwendet das Modul [PyMuPDF](https://pymupdf.readthedocs.io/), das unter der [GNU Affero General Public License (AGPL)](https://www.gnu.org/licenses/agpl-3.0.de.html) lizenziert ist. Durch die Nutzung dieses Moduls unterliegt auch dieses Projekt den Bestimmungen der AGPL. Bitte beachten Sie die Lizenzbedingungen für weitere Informationen.
+Dieses Projekt steht ab Version 3.0 unter der [MIT-Lizenz](LICENSE).
+
+Bis einschließlich Version 2.0 nutzte das Projekt PyMuPDF und stand unter der GNU Affero General Public License (AGPL-3.0). Für diese Versionen gilt weiterhin die AGPL.
+
+Die Laufzeit-Abhängigkeiten stehen unter permissiven Lizenzen:
+
+| Paket | Lizenz |
+| --- | --- |
+| pypdfium2 (mit PDFium) | BSD-3-Clause / Apache-2.0 |
+| pikepdf (mit qpdf) | MPL-2.0 (qpdf: Apache-2.0) |
+| reportlab | BSD |
+| PyYAML | MIT |
+
+Die MPL-2.0 von pikepdf gilt nur für Änderungen an pikepdf selbst, nicht für Code, der pikepdf verwendet. Die vollständige Liste aller Pakete samt Lizenzen enthält die SBOM.

@@ -1,14 +1,25 @@
-"""Sucht Weak-Words in PDF-Dokumenten, zählt und markiert sie."""
+"""Sucht Weak-Words in PDF-Dokumenten, zählt und markiert sie.
+
+Text und Zeichenpositionen liest pypdfium2 (PDFium), die Markierungen schreibt
+pikepdf (qpdf).
+"""
 
 import re
-from bisect import bisect_right
 from collections import Counter
-from functools import cache
+from contextlib import nullcontext
 
-import pymupdf
+import pikepdf
+import pypdfium2 as pdfium
+from pikepdf import Array, Dictionary, Name, Stream, String
 
 from weakwords.config import logger
 from weakwords.weak_words_loader import normalize
+
+ANNOTATION_TITLE = "Weak-Words"
+HIGHLIGHT_COLOR = (1, 1, 0)
+# Zeichen gelten als eine Zeile, wenn ihre Unterkanten höchstens so weit
+# auseinanderliegen (in Punkt).
+SAME_LINE_TOLERANCE = 1.0
 
 
 def build_matcher(weak_words):
@@ -36,53 +47,98 @@ def build_matcher(weak_words):
     return regex, lookup
 
 
-def _page_text(page, textpage):
-    """Liefert den Seitentext sowie Position und Rechteck jedes Wortes."""
-    parts = []
-    spans = []
-    offset = 0
-    for x0, y0, x1, y1, token, *_ in page.get_text("words", textpage=textpage):
-        spans.append((offset, offset + len(token), pymupdf.Rect(x0, y0, x1, y1)))
-        parts.append(token)
-        offset += len(token) + 1
-    return " ".join(parts), spans
+def _line_rects(textpage, start, end):
+    """Fasst die Zeichenboxen eines Treffers zu einem Rechteck je Zeile zusammen.
+
+    Rechtecke haben das Format ``(links, unten, rechts, oben)`` in
+    PDF-Koordinaten.
+    """
+    rects = []
+    for index in range(start, end):
+        left, bottom, right, top = textpage.get_charbox(index, loose=True)
+        if right <= left:
+            # Von PDFium erzeugte Leerzeichen und Zeilenumbrüche haben keine Fläche.
+            continue
+        if rects and abs(rects[-1][1] - bottom) <= SAME_LINE_TOLERANCE and left >= rects[-1][0]:
+            last = rects[-1]
+            rects[-1] = (last[0], min(last[1], bottom), max(last[2], right), max(last[3], top))
+        else:
+            rects.append((left, bottom, right, top))
+    return rects
 
 
-def _page_search(page, textpage):
-    """Sucht Textfragmente auf der Seite; jedes Fragment wird nur einmal gesucht.
+def _rounded(values, digits=3):
+    return Array([round(value, digits) for value in values])
 
-    ``search_for`` ignoriert ``clip``, wenn eine vorhandene Textanalyse
-    übergeben wird. Daher liefert die Suche alle Fundstellen der Seite, und der
-    Aufrufer wählt die passende aus.
+
+class _HighlightWriter:
+    """Fügt einem PDF Highlight-Markierungen mit Kommentar hinzu.
+
+    Jede Markierung erhält einen eigenen Darstellungsstrom, damit sie in allen
+    Programmen gleich aussieht. Der Strom ist relativ zur Markierung gezeichnet;
+    gleich große Markierungen (z. B. dasselbe Wort in derselben Schrift) teilen
+    sich daher einen Strom, was die Datei klein hält.
     """
 
-    @cache
-    def search(fragment):
-        return page.search_for(fragment, textpage=textpage)
+    def __init__(self, pdf):
+        self.pdf = pdf
+        graphics_state = pdf.make_indirect(Dictionary(Type=Name.ExtGState, BM=Name.Multiply))
+        self.resources = pdf.make_indirect(Dictionary(ExtGState=Dictionary(GS0=graphics_state)))
+        self.appearances = {}
 
-    return search
+    def _appearance(self, rects, left, bottom, right, top):
+        path = " ".join(
+            f"{x0 - left:.1f} {y0 - bottom:.1f} {x1 - x0:.1f} {y1 - y0:.1f} re"
+            for x0, y0, x1, y1 in rects
+        )
+        size = (round(right - left, 1), round(top - bottom, 1))
+        key = (size, path)
+        if key not in self.appearances:
+            red, green, blue = HIGHLIGHT_COLOR
+            content = f"/GS0 gs {red} {green} {blue} rg {path} f".encode()
+            stream = Stream(
+                self.pdf,
+                content,
+                Type=Name.XObject,
+                Subtype=Name.Form,
+                BBox=Array([0, 0, *size]),
+                Resources=self.resources,
+            )
+            self.appearances[key] = self.pdf.make_indirect(stream)
+        return self.appearances[key]
 
+    def add(self, page_index, rects, content):
+        page = self.pdf.pages[page_index].obj
+        left = min(rect[0] for rect in rects)
+        bottom = min(rect[1] for rect in rects)
+        right = max(rect[2] for rect in rects)
+        top = max(rect[3] for rect in rects)
+        quad_points = [
+            value for x0, y0, x1, y1 in rects for value in (x0, y1, x1, y1, x0, y0, x1, y0)
+        ]
+        annotation = Dictionary(
+            Type=Name.Annot,
+            Subtype=Name.Highlight,
+            Rect=_rounded((left, bottom, right, top)),
+            QuadPoints=_rounded(quad_points),
+            C=Array(HIGHLIGHT_COLOR),
+            F=4,  # druckbar
+            T=String(ANNOTATION_TITLE),
+            Contents=String(content),
+            P=page,
+            AP=Dictionary(N=self._appearance(rects, left, bottom, right, top)),
+        )
+        if Name.Annots not in page:
+            page.Annots = Array()
+        page.Annots.append(self.pdf.make_indirect(annotation))
 
-def _match_rects(search, text, spans, match_span):
-    """Bestimmt die Rechtecke, die einen Treffer im Seitentext abdecken."""
-    start, end = match_span
-    rects = []
-    # Die Wörter sind nach Position sortiert. Ein Treffer beginnt nie im
-    # Leerzeichen zwischen zwei Wörtern, daher ist das erste betroffene Wort das
-    # letzte, das spätestens am Trefferanfang beginnt.
-    first = bisect_right(spans, start, key=lambda span: span[0]) - 1
-    for token_start, token_end, rect in spans[first:]:
-        if token_start >= end:
-            break
-        if start <= token_start and token_end <= end:
-            rects.append(rect)
-            continue
-        # Der Treffer deckt das Wort nur teilweise ab (z. B. "oft," oder
-        # "(etwa)"): Satzzeichen möglichst nicht mitmarkieren.
-        fragment = text[max(start, token_start) : min(end, token_end)]
-        inside = [hit for hit in search(fragment) if rect.contains((hit.tl + hit.br) / 2)]
-        rects.extend(inside or [rect])
-    return rects
+    def save(self, output_file):
+        # Objekt-Streams und Kompression halten die Datei bei vielen Treffern klein.
+        self.pdf.save(
+            output_file,
+            object_stream_mode=pikepdf.ObjectStreamMode.generate,
+            compress_streams=True,
+        )
 
 
 def highlight_weak_words_in_pdf(input_file, weak_words, output_file=None):
@@ -99,28 +155,28 @@ def highlight_weak_words_in_pdf(input_file, weak_words, output_file=None):
     weak_word_counts = Counter()
     category_counts = Counter()
 
-    with pymupdf.open(input_file) as pdf_document:
-        for page in pdf_document if regex else ():
-            # Die Textanalyse ist teuer und wird je Seite nur einmal erstellt.
-            textpage = page.get_textpage()
-            text, spans = _page_text(page, textpage)
-            search = _page_search(page, textpage)
-            for match in regex.finditer(text):
-                word = lookup[normalize(match.group(0))]
-                weak_word_counts[word] += 1
-                category_counts[word.category] += 1
-                if output_file is not None:
-                    rects = _match_rects(search, text, spans, match.span())
-                    # add_highlight_annot zeichnet die Markierung bereits; set_info
-                    # ändert nur Metadaten und braucht kein weiteres update().
-                    annotation = page.add_highlight_annot(rects)
-                    annotation.set_info(title="Weak-Words", content=f"{word.term}: {word.comment}")
-
-        if output_file is not None:
-            # Jede Markierung ist ein eigenes kleines PDF-Objekt. Objekt-Streams,
-            # Kompression und das Zusammenfassen gleicher Objekte verkleinern
-            # die Datei bei vielen Treffern um rund 90 %.
-            pdf_document.save(output_file, garbage=4, deflate=True, use_objstms=1)
-            logger.info("Weak-Words wurden markiert: %s", output_file)
+    document = pdfium.PdfDocument(input_file)
+    try:
+        with pikepdf.open(input_file) if output_file is not None else nullcontext() as pdf:
+            writer = _HighlightWriter(pdf) if pdf is not None else None
+            for page_index in range(len(document)) if regex else ():
+                page = document[page_index]
+                textpage = page.get_textpage()
+                # Der Seitentext entspricht Zeichen für Zeichen den Indizes der
+                # Textanalyse; Treffer lassen sich daher direkt verorten.
+                for match in regex.finditer(textpage.get_text_range()):
+                    word = lookup[normalize(match.group(0))]
+                    weak_word_counts[word] += 1
+                    category_counts[word.category] += 1
+                    if writer is not None:
+                        rects = _line_rects(textpage, *match.span())
+                        writer.add(page_index, rects, f"{word.term}: {word.comment}")
+                textpage.close()
+                page.close()
+            if writer is not None:
+                writer.save(output_file)
+                logger.info("Weak-Words wurden markiert: %s", output_file)
+    finally:
+        document.close()
 
     return category_counts, weak_word_counts
