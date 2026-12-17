@@ -1,43 +1,43 @@
-name: Weak-Word vorschlagen
-description: Einen fehlenden Begriff oder eine Schreibweise für die Liste vorschlagen
+name: Suggest a weak word
+description: Suggest a missing term or spelling for the list
 labels: [weak-words]
 body:
   - type: input
-    id: begriff
+    id: term
     attributes:
-      label: Begriff
-      description: Grundform des Begriffs
-      placeholder: zeitnah
+      label: Term
+      description: Base form of the term
+      placeholder: in due course
     validations:
       required: true
   - type: dropdown
-    id: sprache
+    id: language
     attributes:
-      label: Sprache
-      options: [deutsch, english]
+      label: Language
+      options: [english, deutsch]
     validations:
       required: true
   - type: input
-    id: kategorie
+    id: category
     attributes:
-      label: Kategorie
-      description: Bestehende Kategorie (siehe README) oder Vorschlag für eine neue
-      placeholder: Unbestimmte Zeit- und Häufigkeitsangaben
+      label: Category
+      description: Existing category (see README) or a proposal for a new one
+      placeholder: Ambiguity in timing or frequency
   - type: input
-    id: varianten
+    id: variants
     attributes:
-      label: Weitere Schreibweisen
-      description: Flektierte Formen, Abkürzungen (Umlaut-Ersatzschreibungen sind nicht nötig)
-      placeholder: zeitnahe, zeitnaher
+      label: Other spellings
+      description: Inflected forms, abbreviations (umlaut transliterations are not needed)
+      placeholder: in due time
   - type: textarea
-    id: kommentar
+    id: comment
     attributes:
-      label: Kommentar / Rückfrage an den Autor
-      placeholder: Bis wann genau? Ein konkretes Datum oder eine Frist fehlt.
+      label: Comment / question to the author
+      placeholder: By when exactly? A concrete date or deadline is missing.
     validations:
       required: true
   - type: textarea
-    id: beispiel
+    id: example
     attributes:
-      label: Beispielsatz
-      description: Wo ist der Begriff aufgefallen? (ohne vertrauliche Inhalte)
+      label: Example sentence
+      description: Where did you come across the term? (no confidential content)

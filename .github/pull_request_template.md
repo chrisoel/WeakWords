@@ -1,7 +1,7 @@
-## Was ändert sich?
+## What changes?
 
-## Checkliste
+## Checklist
 
-- [ ] `pre-commit run --all-files` und `pytest` sind grün (100 % Abdeckung)
-- [ ] `CHANGELOG.md` ergänzt
-- [ ] Bei geänderter `requirements.txt` oder Version: SBOM neu erzeugt
+- [ ] `pre-commit run --all-files` and `pytest` pass (100 % coverage)
+- [ ] `CHANGELOG.md` updated
+- [ ] SBOM regenerated if `requirements.txt` or the version changed

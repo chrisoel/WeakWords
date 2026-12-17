@@ -1,38 +1,37 @@
-# Sicherheit
+# Security
 
-## Unterstützte Versionen
+## Supported versions
 
-Sicherheitskorrekturen gibt es nur für die jeweils neueste Version. Die
-Programmdateien enthalten ihre Bibliotheken fest eingebaut; eine Lücke in
-PDFium oder qpdf ist dort erst mit einem neuen Release behoben. Bitte daher
-immer die aktuelle Version von der [Release-Seite](https://github.com/chrisoel/WeakWords/releases)
-verwenden.
+Security fixes are provided for the latest version only. The programs contain
+their libraries built in; a vulnerability in PDFium or qpdf is only fixed there
+with a new release. Please always use the current version from the
+[releases page](https://github.com/chrisoel/WeakWords/releases).
 
-## Schwachstelle melden
+## Reporting a vulnerability
 
-Bitte **kein öffentliches Issue** anlegen. Stattdessen vertraulich über
-**Security → Report a vulnerability** in diesem Repository melden
-(GitHub Private Vulnerability Reporting). Hilfreich sind betroffene Version,
-Betriebssystem und – falls möglich – eine Beispieldatei ohne vertrauliche
-Inhalte. Eine erste Rückmeldung erfolgt in der Regel innerhalb einer Woche.
+Please **do not open a public issue**. Report it privately via
+**Security → Report a vulnerability** in this repository (GitHub private
+vulnerability reporting). Helpful details are the affected version, the
+operating system and – if possible – a sample file without confidential
+content. You will usually get a first response within a week.
 
-## Sicherheitsmodell
+## Security model
 
-- Das Werkzeug arbeitet **vollständig lokal**: keine Netzwerkzugriffe, keine
-  Telemetrie. Dokumente verlassen den Rechner nicht.
-- Eingabe-PDFs gelten als **nicht vertrauenswürdig**. Sie werden von PDFium
-  (Lesen) und qpdf (Schreiben) verarbeitet; Updates dieser Bibliotheken werden
-  über Dependabot und eine wöchentliche Prüfung mit pip-audit zeitnah eingespielt.
-- **Grenzen für die Eingabe** (Standard: 500 Seiten, 200 MB je PDF) verhindern,
-  dass einzelne Dateien den Rechner auslasten; zu große Dateien werden
-  übersprungen und gemeldet.
-- Das **markierte PDF wird nicht bereinigt**: Es ist eine Kopie des Originals
-  mit zusätzlichen Markierungen. Enthält das Original JavaScript, eingebettete
-  Dateien oder Links, sind diese auch in der Kopie enthalten.
-- Weak-Words-Listen werden mit `yaml.safe_load` gelesen und können keinen Code
-  ausführen.
-- Die Programmdateien sind nicht signiert. Ihre Echtheit lässt sich über die
-  Datei `SHA256SUMS` und den Herkunftsnachweis von GitHub prüfen:
+- The tool works **entirely locally**: no network access, no telemetry.
+  Documents never leave the computer.
+- Input PDFs are treated as **untrusted**. They are processed by PDFium
+  (reading) and qpdf (writing); updates of these libraries are applied promptly
+  via Dependabot and a weekly pip-audit check.
+- **Input limits** (default: 500 pages, 200 MB per PDF) prevent single files
+  from exhausting the computer; larger files are skipped and reported.
+- The **highlighted PDF is not sanitised**: it is a copy of the original with
+  additional highlights. If the original contains JavaScript, embedded files or
+  links, so does the copy.
+- Encryption and permissions of the original are kept; if a document forbids
+  comments, findings are only counted.
+- Weak-word lists are read with `yaml.safe_load` and cannot execute code.
+- The programs are not code-signed. Their authenticity can be verified with the
+  `SHA256SUMS` file and GitHub's build provenance attestation:
 
   ```bash
   gh attestation verify WeakWords-windows.zip --repo chrisoel/WeakWords

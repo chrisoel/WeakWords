@@ -1,98 +1,98 @@
-# Änderungsprotokoll
+# Changelog
 
-Alle nennenswerten Änderungen am Weak-Words Analysis Tool. Das Format folgt
-[Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionen sind
-`MAJOR.MINOR`: Major bei inkompatiblen Änderungen (z. B. Lizenz, Aufruf),
-Minor bei neuen Funktionen und Korrekturen.
+All notable changes to the Weak-Words Analysis Tool. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions are
+`MAJOR.MINOR`: major for incompatible changes (e.g. licence, invocation),
+minor for new features and fixes.
 
-Diese Datei ist die einzige Änderungshistorie, auch für die Weak-Words-Liste.
+This file is the only change history, including for the weak-word list.
 
-## [Unveröffentlicht]
+## [Unreleased]
 
 ## [4.0] – 2026-12-17
 
-### Inkompatibel
-- Doppelte Schreibweisen innerhalb einer Sprache brechen das Laden einer
-  Wortliste ab (vorher still übersprungen) – betrifft eigene YAML-Dateien.
-- `highlight_weak_words_in_pdf` gibt ein `Findings`-Objekt statt eines Tupels
-  zurück; `save_summary_as_pdf` erwartet es.
-- `data/input/testdatei_b.pdf` entfällt, Ergebnisse in `data/output` werden
-  nicht mehr versioniert.
+### Breaking
+- Duplicate spellings within one language now stop loading a word list
+  (previously skipped silently) – affects custom YAML files.
+- `highlight_weak_words_in_pdf` returns a `Findings` object instead of a tuple;
+  `save_summary_as_pdf` expects it.
+- `data/input/testdatei_b.pdf` was removed; results in `data/output` are no
+  longer under version control.
 
-### Neu
-- Spendenlink und QR-Code (README, „Sponsor“-Knopf auf GitHub).
-- Grafische Oberfläche (`weakwords-gui`) für Anwender ohne Kommandozeile;
-  fertige Programmdateien für Windows, macOS und Linux hängen am GitHub-Release.
-- Zusammenfassung auf Deutsch oder Englisch (`--report-language`); ohne Angabe
-  Deutsch, sobald deutsche Weak-Words geprüft werden, sonst Englisch.
-- Grenzen für die Eingabe: PDFs über 500 Seiten oder 200 MB werden übersprungen
-  und gemeldet (`--max-pages`, `--max-megabytes`, im Fenster einstellbar;
-  0 = unbegrenzt).
-- Sicherheit: wöchentliche Prüfung auf bekannte Schwachstellen (pip-audit),
-  Code-Analyse mit CodeQL, `SECURITY.md`; Releases mit `SHA256SUMS` und
-  GitHub-Herkunftsnachweis; GitHub Actions auf feste Commits gepinnt.
-- Tastenkürzel in der Oberfläche (Strg+O, Strg+Umschalt+O, Strg+Enter).
-- Qualitätsbewertung nach ISO/IEC 25010 (`docs/qualitaetsbewertung.md`).
-- Englisches Beispieldokument `data/input/testdatei_englisch.pdf` (ersetzt die
-  inhaltsgleiche Kopie `testdatei_b.pdf`).
+### Added
+- Donation link and QR code (README, “Sponsor” button on GitHub).
+- Graphical window (`weakwords-gui`) for users without a command line;
+  ready-to-run programs for Windows, macOS and Linux are attached to each
+  GitHub release.
+- Summary in German or English (`--report-language`); by default German as
+  soon as German weak words are checked, otherwise English.
+- Input limits: PDFs over 500 pages or 200 MB are skipped and reported
+  (`--max-pages`, `--max-megabytes`, adjustable in the window; 0 = no limit).
+- Security: weekly check for known vulnerabilities (pip-audit), code analysis
+  with CodeQL, `SECURITY.md`; releases with `SHA256SUMS` and GitHub build
+  provenance; GitHub Actions pinned to fixed commits.
+- Keyboard shortcuts in the window (Ctrl+O, Ctrl+Shift+O, Ctrl+Enter).
+- Quality assessment against ISO/IEC 25010 (`docs/quality-assessment.md`).
+- English example document `data/input/testdatei_englisch.pdf` (replaces the
+  identical copy `testdatei_b.pdf`).
 
-### Behoben
-- Seiten ohne Text (z. B. gescannt) ergaben stillschweigend 0 Treffer; jetzt
-  warnen Protokoll und Zusammenfassung und nennen die Seiten.
-- Passwortgeschützte PDFs brachen mit einem technischen Fehler ab; jetzt
-  klare Meldung.
-- Bei PDFs mit Rechte-Einschränkung wurde der Schutz entfernt und trotz
-  Verbot markiert; jetzt bleiben Verschlüsselung und Rechte erhalten, und
-  verbietet das Dokument Kommentare, wird nur gezählt.
-- Lagen Ergebnisse im Eingabeordner, wurden sie beim nächsten Lauf erneut
-  analysiert; eigene Ergebnisdateien werden jetzt übersprungen.
-- Ein Abbruch beim Schreiben konnte halbe Ergebnisdateien hinterlassen; jetzt
-  wird atomar geschrieben.
+### Fixed
+- Pages without text (e.g. scanned) silently resulted in 0 matches; the log
+  and the summary now warn and list the pages.
+- Password-protected PDFs aborted with a technical error; there is now a
+  clear message.
+- For PDFs with restricted permissions the protection was removed and comments
+  were added despite the restriction; encryption and permissions are now kept,
+  and if the document forbids comments, findings are only counted.
+- Results stored in the input folder were analysed again on the next run;
+  the tool's own result files are now skipped.
+- An interrupted write could leave half-written result files; results are now
+  written atomically.
 
-### Geändert
-- Die Version steht nur noch in `pyproject.toml`.
-- Ergebnisse in `data/output` werden nicht mehr versioniert.
-- Typangaben im gesamten Paket, geprüft mit mypy (strict).
-- pre-commit-Hooks, Dependabot, Release-Workflow, `CONTRIBUTING.md` und
-  Vorlagen für Issues.
+### Changed
+- The version is defined only in `pyproject.toml`.
+- Type hints throughout the package, checked with mypy (strict).
+- pre-commit hooks, Dependabot, release workflow, `CONTRIBUTING.md` and issue
+  templates.
+- Repository documentation is in English.
 
 ## [3.1] – 2026-12-17
 
-### Neu
-- Mengengerüst-Tests mit den Höchstmengen (500 Seiten, 100.000 Markierungen,
-  100 Dateien, 30.000 Schreibweisen).
-- Umlaute werden auch in Ersatzschreibung gefunden (ae, oe, ue, ss).
+### Added
+- Capacity tests with the maximum quantities (500 pages, 100,000 highlights,
+  100 files, 30,000 spellings).
+- Umlauts are also found in transliterated form (ae, oe, ue, ss).
 
-### Behoben
-- Begriffe mit „ß“ wurden nie gefunden.
+### Fixed
+- Terms containing “ß” were never found.
 
-### Geändert
-- Suchmuster als Präfixbaum: Zählen rund 8× schneller, unabhängig von der
-  Größe der Wortliste.
+### Changed
+- Search pattern built as a prefix tree: counting is about 8× faster and
+  independent of the size of the word list.
 
 ## [3.0] – 2026-12-17
 
-### Geändert
-- PyMuPDF durch pypdfium2, pikepdf und reportlab ersetzt; Lizenz ist jetzt
-  **MIT** (bis 2.0 AGPL-3.0).
+### Changed
+- Replaced PyMuPDF with pypdfium2, pikepdf and reportlab; the licence is now
+  **MIT** (up to 2.0: AGPL-3.0).
 
 ## [2.0] – 2026-12-16
 
-### Neu
-- Weak-Words-Liste erweitert, Kategorien überarbeitet, Varianten je Begriff.
-- Tests mit 100 % Abdeckung, ruff, SBOM (CycloneDX 1.7), CI mit Badges.
+### Added
+- Extended weak-word list, revised categories, variants per term.
+- Tests with 100 % coverage, ruff, SBOM (CycloneDX 1.7), CI with badges.
 
-### Geändert
-- Markieren deutlich schneller, markierte PDFs kleiner.
+### Changed
+- Much faster highlighting, smaller highlighted PDFs.
 
 ## [1.1] – 2025-02-01
 
-### Neu
-- Weitere Begriffe in der Weak-Words-Liste.
+### Added
+- More terms in the weak-word list.
 
 ## [1.0] – 2025-01-13
 
-- Erste Version.
+- First version.
 
 [4.0]: https://github.com/chrisoel/WeakWords/compare/e005ba2...v4.0
 [3.1]: https://github.com/chrisoel/WeakWords/compare/cdd2d79...e005ba2

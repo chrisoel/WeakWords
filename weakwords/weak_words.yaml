@@ -1,31 +1,25 @@
 # -----------------------------------------------------------------------------
-# Weak-Words Konfigurationsdatei
+# Weak-words configuration file
 # -----------------------------------------------------------------------------
-# Beschreibung:
-# Diese Datei enthält die Definition von schwachen Begriffen ("Weak-Words")
-# sowohl in deutscher als auch in englischer Sprache. Sie dient dazu,
-# Begriffe zu identifizieren, die in Dokumenten vage oder unpräzise sind.
+# Defines weak words (vague or imprecise terms) in German and English.
+# Changes: see CHANGELOG.md in the repository.
 # -----------------------------------------------------------------------------
-# Änderungen: siehe CHANGELOG.md im Repository.
-# -----------------------------------------------------------------------------
-# Aufbau:
-#   <sprache>:
-#     <Kategorie>:
-#       <Begriff>: "Kommentar"
-#       <Begriff>: {comment: "Kommentar", variants: [<weitere Schreibweise>, ...]}
+# Structure:
+#   <language>:
+#     <category>:
+#       <term>: "comment"
+#       <term>: {comment: "comment", variants: [<other spelling>, ...]}
 #
-# Hinweise:
-# - Begriffe werden als ganze Wörter und ohne Beachtung der Groß-/Kleinschreibung
-#   gesucht. Flektierte Formen und Abkürzungen gehören in "variants"; sie werden
-#   unter dem Begriff gezählt.
-# - Jede Schreibweise darf je Sprache nur einmal vorkommen; sonst bricht das
-#   Laden mit einer Fehlermeldung ab. Umlaut und Ersatzschreibung gelten als
-#   gleich ("Häufig" = "Haeufig") und müssen nicht eingetragen werden.
-# - Zwischen Sprachen sind gleiche Schreibweisen erlaubt (Lehnwörter wie
-#   "Robust", "TBD"); gezählt werden sie bei der zuerst gewählten Sprache.
-# - Kommentare dürfen nur Zeichen aus Latin-1 enthalten, damit sie in der
-#   PDF-Zusammenfassung darstellbar sind.
-# - Die YAML-Syntax muss korrekt sein, um Parsing-Fehler zu vermeiden!
+# Notes:
+# - Terms are matched as whole words, ignoring case. Inflected forms and
+#   abbreviations go into "variants"; they are counted under the term.
+# - Each spelling may appear only once per language; otherwise loading stops
+#   with an error. Umlauts and their transliteration count as equal
+#   ("Häufig" = "Haeufig") and do not need to be entered.
+# - The same spelling may appear in several languages (loanwords such as
+#   "Robust", "TBD"); it is counted for the language selected first.
+# - Comments may only contain Latin-1 characters so that they can be shown in
+#   the PDF summary.
 # -----------------------------------------------------------------------------
 
 deutsch:

@@ -1,5 +1,5 @@
-# Prüfungen vor jedem Commit. Einrichtung (einmalig): pre-commit install
-# Alle Dateien prüfen: pre-commit run --all-files
+# Checks before every commit. Setup (once): pre-commit install
+# Check all files: pre-commit run --all-files
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
@@ -13,14 +13,14 @@ repos:
         args: [--maxkb=500]
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.7  # gleiche Version wie in requirements-dev.txt
+    rev: v0.17.7  # same version as in requirements-dev.txt
     hooks:
       - id: ruff-check
         args: [--fix]
       - id: ruff-format
 
-  # mypy braucht die installierten Abhängigkeiten des Projekts und läuft
-  # deshalb in der eigenen Entwicklungsumgebung (pip install -r requirements-dev.txt).
+  # mypy needs the project's installed dependencies and therefore runs in the
+  # local development environment (pip install -r requirements-dev.txt).
   - repo: local
     hooks:
       - id: mypy

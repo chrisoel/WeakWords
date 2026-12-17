@@ -1,0 +1,37 @@
+name: Report a bug
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Program/command ...
+        2. ...
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Shown in the window title or via `python -m weakwords --version`
+      placeholder: "4.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: Operating system
+      options: [Windows, macOS, Linux]
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: Output of `python -m weakwords -v` or the log shown in the window
+      render: text

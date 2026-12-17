@@ -2,50 +2,50 @@
 
 [![CI](https://github.com/chrisoel/WeakWords/actions/workflows/ci.yml/badge.svg)](https://github.com/chrisoel/WeakWords/actions/workflows/ci.yml)
 [![Coverage](https://img.shields.io/badge/Coverage-100%25-brightgreen)](pyproject.toml)
-[![Typprüfung](https://img.shields.io/badge/mypy-strict-blue)](pyproject.toml)
+[![Type checking](https://img.shields.io/badge/mypy-strict-blue)](pyproject.toml)
 
-Das **Weak-Words Analysis Tool** ist ein Python-Tool zur automatisierten Analyse und Markierung von schwachen Begriffen (Weak-Words) in PDF-Dokumenten. Es hebt unklare oder vage Formulierungen hervor, um die Lesbarkeit und Klarheit von Dokumenten – etwa Anforderungen, Spezifikationen oder Angeboten – zu verbessern.
-
----
-
-## 📜 Funktionsübersicht
-
-- **Mehrsprachige Unterstützung**: Schwache Begriffe werden auf Deutsch und Englisch erkannt (zusammen rund 470 Begriffe mit über 1.700 Schreibweisen in 20 Kategorien je Sprache).
-- **Automatisches Markieren**: Fundstellen werden im PDF hervorgehoben; jede Markierung trägt den erklärenden Kommentar des Begriffs.
-- **Zusammenfassung**: Die Ergebnisse werden je Kategorie und Begriff in einer separaten PDF-Datei aufgelistet – auf Deutsch oder Englisch.
-- **Oberfläche oder Kommandozeile**: Eine Programmdatei mit Fenster für Windows, macOS und Linux, ohne Python-Installation; für Automatisierung die Kommandozeile.
-- **Präzise Treffer**: Es zählen nur ganze Wörter (kein Treffer für „oft“ in „Software“), der längste Begriff gewinnt („Einfach zu bedienen“ vor „Einfach“), und jede Textstelle wird genau einmal gezählt.
-- **Umlaute in jeder Schreibweise**: „häufig“ wird auch als „haeufig“ oder „HAEUFIG“ erkannt, „größer“ auch als „groesser“, „grösser“ oder „GRÖSSER“.
-- **Einfache Erweiterbarkeit**: Die Liste der Weak-Words liegt in einer YAML-Datei und kann um Begriffe, Varianten und Sprachen ergänzt werden.
+The **Weak-Words Analysis Tool** finds and highlights weak words – vague or imprecise wording – in PDF documents such as requirements, specifications or proposals, so that they can be made clearer.
 
 ---
 
-## 🖥️ Programm mit Oberfläche (ohne Python)
+## 📜 Features
 
-Unter [Releases](https://github.com/chrisoel/WeakWords/releases) liegen fertige Programmdateien:
+- **Two languages**: weak words are detected in German and English (about 470 terms with more than 1,700 spellings in 20 categories per language).
+- **Highlighting**: every finding is highlighted in the PDF and carries an explanatory comment (“How often exactly?”).
+- **Summary**: a separate PDF lists the findings per category and term – in German or English.
+- **Window or command line**: a ready-to-run program with a window for Windows, macOS and Linux (no Python required), plus a command line for automation.
+- **Precise matches**: only whole words count (no match for “oft” in “Software”), the longest term wins (“Einfach zu bedienen” over “Einfach”), and every passage is counted exactly once.
+- **Umlauts in any spelling**: “häufig” is also found as “haeufig” or “HAEUFIG”, “größer” also as “groesser”, “grösser” or “GRÖSSER”.
+- **Easy to extend**: the word list is a YAML file; terms, variants and languages can be added without changing code.
 
-| System | Datei | Start |
+---
+
+## 🖥️ Program with a window (no Python needed)
+
+Ready-to-run programs are attached to each [release](https://github.com/chrisoel/WeakWords/releases):
+
+| System | File | Start |
 | --- | --- | --- |
-| Windows | `WeakWords-windows.zip` | entpacken, `WeakWords.exe` doppelklicken |
-| macOS | `WeakWords-macos.zip` | entpacken, `WeakWords.app` per Rechtsklick → „Öffnen“ (beim ersten Start) |
-| Linux | `WeakWords-linux.tar.gz` | entpacken, `./WeakWords` |
+| Windows | `WeakWords-windows.zip` | unzip, double-click `WeakWords.exe` |
+| macOS | `WeakWords-macos.zip` | unzip, right-click `WeakWords.app` → “Open” (first start only) |
+| Linux | `WeakWords-linux.tar.gz` | unpack, run `./WeakWords` |
 
-Im Fenster PDF-Dateien oder einen Ordner hinzufügen, Sprachen wählen und **Analyse starten**. Die Ergebnisse landen standardmäßig im Unterordner `weak_words_ergebnisse` neben den PDFs; **Ausgabeordner öffnen** zeigt sie an.
+In the window, add PDF files or a folder, choose the languages and click **Analyse starten** (the window is in German). By default the results are written to the subfolder `weak_words_ergebnisse` next to the PDFs; **Ausgabeordner öffnen** shows them. Shortcuts: Ctrl+O adds files, Ctrl+Shift+O a folder, Ctrl+Enter starts the analysis.
 
-Die Programmdateien sind nicht signiert. Windows SmartScreen und macOS Gatekeeper warnen deshalb beim ersten Start („Weitere Informationen“ → „Trotzdem ausführen“ bzw. Rechtsklick → „Öffnen“).
+The programs are not code-signed, so Windows SmartScreen and macOS Gatekeeper warn on the first start (“More info” → “Run anyway”, or right-click → “Open”). Each release contains `SHA256SUMS` and a GitHub build provenance attestation to verify the files (see [Security](#-security)).
 
-Mit installiertem Python startet dieselbe Oberfläche über `python -m weakwords.gui` (bzw. `weakwords-gui` nach `pip install .`).
+With Python installed, the same window starts with `python -m weakwords.gui` (or `weakwords-gui` after `pip install .`).
 
 ---
 
-## ⚙️ Voraussetzungen (Kommandozeile)
+## ⚙️ Requirements (command line)
 
-- Python 3.11 oder höher
-- Die Python-Pakete aus `requirements.txt`:
-  - `pypdfium2` (Text und Zeichenpositionen lesen, auf Basis von PDFium)
-  - `pikepdf` (Markierungen schreiben, auf Basis von qpdf)
-  - `reportlab` (Zusammenfassung erzeugen)
-  - `pyyaml` (Laden der Weak-Words)
+- Python 3.11 or newer
+- The packages from `requirements.txt`:
+  - `pypdfium2` (reads text and character positions, based on PDFium)
+  - `pikepdf` (writes the highlights, based on qpdf)
+  - `reportlab` (creates the summary)
+  - `pyyaml` (loads the weak words)
 
 ```bash
 pip install -r requirements.txt
@@ -53,215 +53,215 @@ pip install -r requirements.txt
 
 ---
 
-## 🚀 Verwendung
+## 🚀 Usage
 
-PDF-Dateien in `data/input` ablegen und im Projektordner ausführen:
+Put PDF files into `data/input` and run in the project folder:
 
 ```bash
 python -m weakwords
 ```
 
-Je Eingabedatei entstehen in `data/output`:
+For each input file, `data/output` receives:
 
-- `<name>_weak_words_marked.pdf` – das Dokument mit markierten Weak-Words
-- `<name>_weak_words_findings_<sprachen>.pdf` – die Zusammenfassung
+- `<name>_weak_words_marked.pdf` – the document with highlighted weak words
+- `<name>_weak_words_findings_<languages>.pdf` – the summary
 
-Optionen:
+Options:
 
-| Option | Bedeutung | Standard |
+| Option | Meaning | Default |
 | --- | --- | --- |
-| `-i`, `--input-dir` | Ordner mit den PDFs | `data/input` |
-| `-o`, `--output-dir` | Ordner für die Ergebnisse | `data/output` |
-| `-l`, `--languages` | Sprachen der Weak-Words-Liste | `english deutsch` |
-| `-r`, `--report-language` | Sprache der Zusammenfassung (`deutsch`, `english`) | `deutsch`, wenn deutsche Weak-Words geprüft werden, sonst `english` |
-| `-w`, `--weak-words-file` | eigene YAML-Datei mit Weak-Words | `weakwords/weak_words.yaml` |
-| `--no-marking` | nur zählen, kein markiertes PDF erzeugen | aus |
-| `--max-pages` | größere PDFs überspringen (`0` = unbegrenzt) | `500` |
-| `--max-megabytes` | größere PDFs überspringen (`0` = unbegrenzt) | `200` |
-| `--log-file` | Protokoll zusätzlich in eine Datei schreiben | aus |
-| `-v`, `--verbose` | ausführliche Ausgabe | aus |
+| `-i`, `--input-dir` | folder with the PDFs | `data/input` |
+| `-o`, `--output-dir` | folder for the results | `data/output` |
+| `-l`, `--languages` | languages of the word list | `english deutsch` |
+| `-r`, `--report-language` | language of the summary (`deutsch`, `english`) | `deutsch` if German weak words are checked, otherwise `english` |
+| `-w`, `--weak-words-file` | your own YAML word list | `weakwords/weak_words.yaml` |
+| `--no-marking` | count only, do not write a highlighted PDF | off |
+| `--max-pages` | skip larger PDFs (`0` = no limit) | `500` |
+| `--max-megabytes` | skip larger PDFs (`0` = no limit) | `200` |
+| `--log-file` | also write the log to this file | off |
+| `-v`, `--verbose` | detailed output | off |
 
-Beispiel – nur deutsche Begriffe, eigener Ordner:
+Example – German terms only, custom folders:
 
 ```bash
-python -m weakwords -i angebote -o ergebnis -l deutsch
+python -m weakwords -i proposals -o results -l deutsch
 ```
 
-Beispiel – englisches Dokument mit englischer Zusammenfassung:
+Example – English document with an English summary:
 
 ```bash
 python -m weakwords -l english
 ```
 
-Im Ordner `data/input` liegen zwei Beispiele: `testdatei_a.pdf` (deutsch) und `testdatei_englisch.pdf` (englisch, mit deutschen Begriffen ohne Umlaute). Die Ergebnisse in `data/output` werden nicht versioniert.
+`data/input` contains two examples: `testdatei_a.pdf` (German) and `testdatei_englisch.pdf` (English, plus German terms written without umlauts). Results in `data/output` are not under version control.
 
-Der Exit-Code ist `0`, wenn alle Dateien verarbeitet wurden, sonst `1`.
-
----
-
-## ⚠️ Grenzen der Analyse
-
-Das Werkzeug ist ein Hilfsmittel für die Durchsicht, kein Nachweis, dass ein Dokument frei von vagen Formulierungen ist:
-
-- Es findet nur Begriffe aus der Liste – vage Aussagen in anderen Worten bleiben unentdeckt.
-- **Am Zeilenende getrennte Wörter** („ein-“ / „fach“) werden derzeit nicht erkannt.
-- **Seiten ohne Text** (z. B. gescannt) werden nicht geprüft; die Zusammenfassung und das Protokoll warnen dann ausdrücklich.
-- Passwortgeschützte oder beschädigte PDFs werden übersprungen und gemeldet. Verbieten die Rechte eines Dokuments Kommentare, wird nur gezählt.
-
-Eine Bewertung nach den Qualitätsmerkmalen der ISO/IEC 25010 steht in [docs/qualitaetsbewertung.md](docs/qualitaetsbewertung.md).
+The exit code is `0` if all files were processed, otherwise `1`. Log messages are in German.
 
 ---
 
-## 🗂️ Weak-Words anpassen
+## ⚠️ Limits of the analysis
 
-Die Begriffe stehen in [`weakwords/weak_words.yaml`](weakwords/weak_words.yaml):
+The tool supports a review; it does not prove that a document is free of vague wording:
+
+- It only finds terms from the list – vague statements in other words go unnoticed.
+- **Words hyphenated at a line break** (“ein-” / “fach”) are currently not detected.
+- **Pages without text** (e.g. scanned) are not checked; the summary and the log then show an explicit warning.
+- Password-protected or damaged PDFs are skipped and reported. If a document's permissions forbid comments, findings are counted but not highlighted.
+
+An assessment against the quality characteristics of ISO/IEC 25010 is available in [docs/quality-assessment.md](docs/quality-assessment.md).
+
+---
+
+## 🗂️ Customising the weak words
+
+The terms are defined in [`weakwords/weak_words.yaml`](weakwords/weak_words.yaml):
 
 ```yaml
-deutsch:
-  Vage Bedingungen:
-    Bei Bedarf: "Wann wird es benötigt? Keine klaren Kriterien."
-    In der Regel:
-      comment: "Welche Ausnahmen gibt es und was gilt dann?"
-      variants: ["i. d. R.", "i.d.R."]
+english:
+  Vague conditions:
+    Where applicable: "When is it 'applicable'? No clear use cases."
+    If possible:
+      comment: "What does 'possible' mean? Under what conditions?"
+      variants: ["Where possible", "When possible"]
 ```
 
-- Ein Begriff ist entweder direkt mit seinem Kommentar oder mit `comment` und `variants` angegeben.
-- `variants` nimmt flektierte Formen, Abkürzungen und Synonyme auf; Treffer werden unter dem Begriff gezählt.
-- Die Suche ignoriert Groß-/Kleinschreibung und Zeilenumbrüche innerhalb mehrteiliger Begriffe.
-- Umlaute und „ß“ müssen nur einmal eingetragen werden: Die Ersatzschreibungen („ae“, „oe“, „ue“, „ss“) werden automatisch erkannt und demselben Begriff zugeordnet.
-- Jede Schreibweise darf je Sprache nur einmal vorkommen; sonst bricht das Laden mit einer Meldung ab, die beide Begriffe nennt. Kommt sie in mehreren geladenen Sprachen vor (z. B. „Robust“), zählt sie für die zuerst genannte Sprache.
+- A term is given either directly with its comment or with `comment` and `variants`.
+- `variants` holds inflected forms, abbreviations and synonyms; their matches are counted under the term.
+- The search ignores case and line breaks inside multi-word terms.
+- Umlauts and “ß” only need to be entered once: the transliterations (“ae”, “oe”, “ue”, “ss”) are recognised automatically and assigned to the same term.
+- Each spelling may appear only once per language; otherwise loading stops with a message naming both entries. If a spelling appears in several loaded languages (e.g. “Robust”), it counts for the language listed first.
+- Comments must only use Latin-1 characters so that they can be shown in the summary.
 
-Kategorien (deutsch; die englische Liste ist analog aufgebaut):
+Categories (English; the German list has the same structure):
 
-| Kategorie | Beispiele |
+| Category | Examples |
 | --- | --- |
-| Unbestimmte Zeit- und Häufigkeitsangaben | oft, zeitnah, so bald wie möglich |
-| Ungefähre Angaben | circa, nahezu, bis zu |
-| Unklare Funktionsbeschreibung | unterstützt, ermöglicht, sicherstellen |
-| Unverbindliche Modalverben und Wahrscheinlichkeiten | könnte, sollte, gegebenenfalls |
-| Fehlende Verbindlichkeit | beabsichtigt, angestrebt, nach Möglichkeit |
-| Unbestimmte Qualifikatoren und Aufzählungen | usw., zum Beispiel, angemessen |
-| Unbestimmte Mengenangaben | einige, mehrere, größtenteils |
-| Universalquantoren und absolute Aussagen | alle, immer, nie |
-| Subjektive Bewertungen | schnell, einfach, zuverlässig |
-| Abschwächungen, Füllwörter und Verstärker | relativ, eigentlich, sehr |
-| Verallgemeinerte oder undefinierte Ergebnisse | verbessert, reduziert, steigert |
-| Vergleiche ohne Bezugsgröße | besser, schneller, möglichst |
-| Vage Bedingungen | bei Bedarf, in der Regel, im Idealfall |
-| Unklare Akteure und Verantwortlichkeiten | man, Benutzer, Stakeholder |
-| Unklare Verweise | siehe oben, wie besprochen |
-| Platzhalter und offene Punkte | TBD, TODO, noch offen |
-| Schlagwörter ohne technische Aussage | innovativ, nahtlos, State-of-the-art |
-| Unklare Verhaltensbeschreibung | korrekt, wie erwartet, reibungslos |
-| Nicht messbare Erfolgsfaktoren | hohe Verfügbarkeit, kurze Antwortzeiten |
-| Schwache Aussagen über Benutzerfreundlichkeit | benutzerfreundlich, intuitiv |
+| Ambiguity in timing or frequency | often, sometimes, frequently |
+| Approximate terms | approximately, roughly, about |
+| Unclear functional description | supports, handles, processes |
+| Non-binding modal verbs and probabilities | might, may, could |
+| Lack of commitment | intends to, plans to, aims to |
+| Unspecific qualifiers and open-ended lists | etc., and/or, for example |
+| Indefinite quantities | some, certain, partly |
+| Universal quantifiers and absolute statements | all, every, always |
+| Subjective evaluations | efficient, effective, fast |
+| Hedges, fillers and intensifiers | somewhat, relatively, overall |
+| Generalized or undefined outcomes | improves, increases, reduces |
+| Comparisons without baseline | better, faster, higher |
+| Vague conditions | as needed, if possible, where applicable |
+| Unclear actors and responsibilities | end-user, user, customer |
+| Unclear references | see above, as above, above-mentioned |
+| Placeholders and open points | TBD, TODO, open issue |
+| Buzzwords without technical meaning | state-of-the-art, cutting-edge, robust |
+| Unclear behavior description | responds appropriately, fails gracefully, behaves correctly |
+| Non-measurable success factors | improved performance, better security, high quality |
+| Vague statements about usability | user-friendly, intuitive, easy to use |
 
 ---
 
-## 🧪 Entwicklung
+## 🧪 Development
 
-Wie man Begriffe ergänzt, Abhängigkeiten aktualisiert und ein Release erstellt, steht in [CONTRIBUTING.md](CONTRIBUTING.md); Änderungen in [CHANGELOG.md](CHANGELOG.md).
+How to add terms, update dependencies and publish a release is described in [CONTRIBUTING.md](CONTRIBUTING.md); changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ```bash
 pip install -r requirements-dev.txt
 pre-commit install
 ```
 
-| Aufgabe | Befehl |
+| Task | Command |
 | --- | --- |
-| Tests mit Coverage (100 % Zeilen und Zweige sind Pflicht) | `pytest` (ohne Bildschirm: `xvfb-run -a pytest`) |
+| Tests with coverage (100 % lines and branches required) | `pytest` (without a display: `xvfb-run -a pytest`) |
 | Linter | `ruff check .` |
-| Formatierung | `ruff format .` |
-| Typprüfung (strict) | `mypy` |
-| Alle Prüfungen vor dem Commit | `pre-commit run --all-files` |
-| Bekannte Schwachstellen prüfen | `pip-audit -r requirements.txt -r requirements-dev.txt` |
-| Programmdatei bauen | `pip install pyinstaller && python scripts/build_executable.py` |
-| SBOM neu erzeugen | `./scripts/generate_sbom.sh` |
-| Performance messen | `python scripts/benchmark.py [Seitenzahlen ...]` |
-| Mengengerüst-Tests (Höchstmengen, ~1 Minute) | `pytest -m mengengeruest --no-cov` |
+| Formatting | `ruff format .` |
+| Type checking (strict) | `mypy` |
+| All checks before a commit | `pre-commit run --all-files` |
+| Check for known vulnerabilities | `pip-audit -r requirements.txt -r requirements-dev.txt` |
+| Build the program | `pip install pyinstaller && python scripts/build_executable.py` |
+| Regenerate the SBOM | `./scripts/generate_sbom.sh` |
+| Measure performance | `python scripts/benchmark.py [page counts ...]` |
+| Capacity tests (maximum quantities, ~1 minute) | `pytest -m mengengeruest --no-cov` |
 
-Die Tests der Oberfläche brauchen tkinter (bei Python von python.org dabei; unter Linux ggf. Paket `python3-tk`). Die Tests prüfen auch die mitgelieferte YAML-Datei (keine doppelten Begriffe, nur darstellbare Zeichen), ob die SBOM zu `requirements.txt` passt und ob `requirements*.txt` genau die in `pyproject.toml` erlaubten Abhängigkeiten pinnen. Die Version steht nur in `pyproject.toml`. Dieselben Schritte laufen in GitHub Actions (`.github/workflows/ci.yml`). Die Coverage-Tabelle jedes Laufs steht dort in der Job-Zusammenfassung. Das Coverage-Badge oben ist ein fester Wert: Er gilt, weil `fail_under = 100` in `pyproject.toml` die CI bei geringerer Abdeckung fehlschlagen lässt, und muss angepasst werden, falls diese Schwelle geändert wird.
+The window tests need tkinter (included with Python from python.org; on Linux possibly the package `python3-tk`). The tests also check the bundled YAML file (no duplicate terms, only printable characters), that the SBOM matches `requirements.txt`, and that `requirements*.txt` pin exactly the dependencies allowed in `pyproject.toml`. The version is defined only in `pyproject.toml`. The same steps run in GitHub Actions (`.github/workflows/ci.yml`), where each run's coverage table appears in the job summary. The coverage badge above is a fixed value: it holds because `fail_under = 100` in `pyproject.toml` fails CI on lower coverage, and must be changed if that threshold changes.
 
 ---
 
 ## ⏱️ Performance
 
-Gemessen mit `python scripts/benchmark.py 1 10 50 200 500` (Python 3.13, 4 Kerne, Linux). Die Test-PDFs sind volle A4-Seiten mit rund 365 Treffern je Seite – weit dichter als ein typisches Dokument, die Werte sind also eine Obergrenze.
+Measured with `python scripts/benchmark.py 1 10 50 200 500` (Python 3.13, 4 cores, Linux). The test PDFs are full A4 pages with about 365 matches per page – far denser than a typical document, so the values are an upper bound.
 
-| Seiten | Treffer | Zählen | Markieren | je Seite | Zusammenfassung | Eingabe | Markiert |
+| Pages | Matches | Counting | Highlighting | per page | Summary | Input | Highlighted |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 367 | 0,02 s | 0,06 s | 57 ms | 0,01 s | 3 KB | 29 KB |
-| 10 | 3.600 | 0,06 s | 0,48 s | 48 ms | 0,03 s | 26 KB | 211 KB |
-| 50 | 17.956 | 0,30 s | 2,09 s | 42 ms | 0,09 s | 128 KB | 1.008 KB |
-| 200 | 71.882 | 0,71 s | 8,92 s | 45 ms | 0,40 s | 512 KB | 3.985 KB |
-| 500 | 179.686 | 2,06 s | 27,60 s | 55 ms | 0,97 s | 1.278 KB | 9.910 KB |
+| 1 | 367 | 0.02 s | 0.06 s | 57 ms | 0.01 s | 3 KB | 29 KB |
+| 10 | 3,600 | 0.06 s | 0.48 s | 48 ms | 0.03 s | 26 KB | 211 KB |
+| 50 | 17,956 | 0.30 s | 2.09 s | 42 ms | 0.09 s | 128 KB | 1,008 KB |
+| 200 | 71,882 | 0.71 s | 8.92 s | 45 ms | 0.40 s | 512 KB | 3,985 KB |
+| 500 | 179,686 | 2.06 s | 27.60 s | 55 ms | 0.97 s | 1,278 KB | 9,910 KB |
 
-- Die Laufzeit wächst linear mit der Seitenzahl. Das Laden der Liste und der Aufbau des Suchmusters kosten einmalig rund 140 ms.
-- Das Suchmuster ist als Präfixbaum aufgebaut; die Suchzeit hängt daher kaum von der Größe der Wortliste ab (30.000 Schreibweisen: ~1 ms je Seite).
-- Gegenüber Version 2.x mit PyMuPDF ist das Markieren bei gleicher Eingabe rund 13× schneller (200 Seiten: 118 s → 9 s), und markierte PDFs sind rund 85 % kleiner (200 Seiten: 25 MB → 4 MB).
-- `tests/test_performance.py` sichert das ab, ohne Zeiten zu messen: Die Textanalyse läuft einmal pro Seite, gleich große Markierungen teilen sich einen Darstellungsstrom, und die Ausgabe wird komprimiert gespeichert.
+- Run time grows linearly with the number of pages. Loading the list and building the search pattern takes about 140 ms once.
+- The search pattern is built as a prefix tree, so search time hardly depends on the size of the word list (30,000 spellings: ~1 ms per page).
+- Compared with version 2.x (PyMuPDF), highlighting the same input is about 13× faster (200 pages: 118 s → 9 s) and highlighted PDFs are about 85 % smaller (200 pages: 25 MB → 4 MB).
+- `tests/test_performance.py` safeguards this without measuring time: text analysis runs once per page, highlights of equal size share one appearance stream, and the output is saved compressed.
 
-### Mengengerüst
+### Capacity
 
-Für diese Höchstmengen ist das Tool ausgelegt und getestet (`tests/test_mengengeruest.py`, in der CI als eigener Job):
+The tool is designed and tested for these maximum quantities (`tests/test_mengengeruest.py`, a separate CI job):
 
-| Größe | Höchstmenge | Geprüfte Grenzwerte |
+| Quantity | Maximum | Verified limits |
 | --- | ---: | --- |
-| Seiten je Dokument | 500 | Zählen < 50 ms, Markieren < 250 ms je Seite |
-| Markierungen je Dokument | 100.000 | Speicher < 150 MB + 12 KB je Markierung |
-| Treffer je Seite | 2.000 | alle Markierungen vorhanden und korrekt platziert |
-| PDF-Dateien je Lauf | 100 | alle verarbeitet, Zusammenfassungen vollständig |
-| Schreibweisen in der Wortliste | 30.000 | Suchmuster < 5 s, Suche < 20 ms je Seite |
+| Pages per document | 500 | counting < 50 ms, highlighting < 250 ms per page |
+| Highlights per document | 100,000 | memory < 150 MB + 12 KB per highlight |
+| Matches per page | 2,000 | all highlights present and correctly placed |
+| PDF files per run | 100 | all processed, summaries complete |
+| Spellings in the word list | 30,000 | search pattern < 5 s, search < 20 ms per page |
 
-Die Tests prüfen zusätzlich, dass jede Trefferzahl exakt stimmt: Die erwartete Zahl wird unabhängig aus dem Text berechnet, aus dem das Test-PDF erzeugt wurde. Die Grenzwerte haben großzügigen Abstand zu den gemessenen Werten (z. B. Markieren ~40 ms je Seite, ~7,5 KB Speicher je Markierung), damit langsamere CI-Rechner sie nicht reißen.
+The tests also check that every count is exact: the expected number is computed independently from the text the test PDF was generated from. The limits leave generous headroom over the measured values (e.g. highlighting ~40 ms per page, ~7.5 KB memory per highlight) so that slower CI machines do not fail them.
 
-Größter Speicherverbraucher sind die Markierungen: pikepdf hält sie bis zum Speichern im Arbeitsspeicher. 100.000 Markierungen brauchen daher rund 900 MB; ein typisches Dokument mit einigen tausend Markierungen kommt mit unter 100 MB aus. Nur zählen (`--no-marking`) braucht unabhängig von der Trefferzahl rund 40 MB.
+Highlights are the largest memory consumer: pikepdf keeps them in memory until saving. 100,000 highlights therefore need about 900 MB; a typical document with a few thousand highlights stays below 100 MB. Counting only (`--no-marking`) needs about 40 MB regardless of the number of matches.
 
 ---
 
-## 🔒 Sicherheit
+## 🔒 Security
 
-- Alles läuft lokal, ohne Netzwerkzugriffe; Dokumente verlassen den Rechner nicht.
-- PDFs über 500 Seiten oder 200 MB werden übersprungen (Grenzen änderbar), damit einzelne Dateien den Rechner nicht auslasten.
-- **Das markierte PDF wird nicht bereinigt:** Es ist eine Kopie des Originals; enthaltenes JavaScript, eingebettete Dateien oder Links bleiben erhalten.
-- Abhängigkeiten werden bei jedem Push und wöchentlich mit pip-audit auf bekannte Schwachstellen geprüft, der Code mit CodeQL.
-- Releases enthalten `SHA256SUMS` und einen Herkunftsnachweis von GitHub (`gh attestation verify <Datei> --repo chrisoel/WeakWords`).
+- Everything runs locally without network access; documents never leave the computer.
+- PDFs over 500 pages or 200 MB are skipped (limits configurable) so that single files cannot exhaust the computer.
+- **The highlighted PDF is not sanitised:** it is a copy of the original; any JavaScript, embedded files or links remain.
+- Dependencies are checked for known vulnerabilities with pip-audit on every push and weekly; the code is analysed with CodeQL.
+- Releases include `SHA256SUMS` and a GitHub build provenance attestation (`gh attestation verify <file> --repo chrisoel/WeakWords`).
 
-Schwachstellen bitte vertraulich melden, siehe [SECURITY.md](SECURITY.md).
+Please report vulnerabilities privately, see [SECURITY.md](SECURITY.md).
 
 ---
 
 ## 📦 SBOM
 
-Unter [`sbom/weakwords.cdx.json`](sbom/weakwords.cdx.json) liegt eine Software Bill of Materials im Format **CycloneDX 1.7** (JSON). Sie beschreibt die Laufzeit-Abhängigkeiten aus `requirements.txt` einschließlich aller transitiven Pakete, ihrer Lizenzen und Abhängigkeitsbeziehungen. Nach jeder Änderung an `requirements.txt` oder der Projektversion muss sie mit `./scripts/generate_sbom.sh` neu erzeugt werden; ein Test schlägt sonst fehl. Jedes Release enthält die SBOM zusätzlich als Datei.
+[`sbom/weakwords.cdx.json`](sbom/weakwords.cdx.json) is a software bill of materials in **CycloneDX 1.7** (JSON). It describes the runtime dependencies from `requirements.txt` including all transitive packages, their licences and dependency relationships. After every change to `requirements.txt` or the project version it must be regenerated with `./scripts/generate_sbom.sh`; otherwise a test fails. Every release also contains the SBOM as a file.
 
 ---
 
-## ☕ Unterstützen
+## ☕ Support
 
-Das Tool ist kostenlos und bleibt es. Wenn es dir geholfen hat und du meine Arbeit
-wertschätzen möchtest: **[buymeacoffee.com/choebs](https://buymeacoffee.com/choebs)**
+The tool is free and will stay free. If it helped you and you would like to support my work: **[buymeacoffee.com/choebs](https://buymeacoffee.com/choebs)**
 
 <a href="https://buymeacoffee.com/choebs"><img src="medien/qr-buymeacoffee.png"
-alt="QR-Code zu buymeacoffee.com/choebs" width="160"></a>
+alt="QR code for buymeacoffee.com/choebs" width="160"></a>
 
 ---
 
-## Lizenz
+## License
 
-Dieses Projekt steht ab Version 3.0 unter der [MIT-Lizenz](LICENSE).
+Since version 3.0 this project is licensed under the [MIT License](LICENSE).
 
-Bis einschließlich Version 2.0 nutzte das Projekt PyMuPDF und stand unter der GNU Affero General Public License (AGPL-3.0). Für diese Versionen gilt weiterhin die AGPL.
+Up to and including version 2.0 the project used PyMuPDF and was licensed under the GNU Affero General Public License (AGPL-3.0); the AGPL continues to apply to those versions.
 
-Die Laufzeit-Abhängigkeiten stehen unter permissiven Lizenzen:
+The runtime dependencies use permissive licences:
 
-| Paket | Lizenz |
+| Package | Licence |
 | --- | --- |
-| pypdfium2 (mit PDFium) | BSD-3-Clause / Apache-2.0 |
-| pikepdf (mit qpdf) | MPL-2.0 (qpdf: Apache-2.0) |
+| pypdfium2 (with PDFium) | BSD-3-Clause / Apache-2.0 |
+| pikepdf (with qpdf) | MPL-2.0 (qpdf: Apache-2.0) |
 | reportlab | BSD |
 | PyYAML | MIT |
 
-Die MPL-2.0 von pikepdf gilt nur für Änderungen an pikepdf selbst, nicht für Code, der pikepdf verwendet. Die vollständige Liste aller Pakete samt Lizenzen enthält die SBOM.
+The MPL-2.0 of pikepdf only applies to changes to pikepdf itself, not to code that uses it. The SBOM contains the complete list of packages and their licences.
 
-Die Programmdateien enthalten zusätzlich den Python-Interpreter (PSF-Lizenz), Tcl/Tk (BSD-artig) und den Startcode von PyInstaller (GPL-2.0 mit ausdrücklicher Ausnahme für so gebaute Programme); keine davon schränkt die MIT-Lizenz dieses Projekts ein.
+The programs additionally contain the Python interpreter (PSF licence), Tcl/Tk (BSD-style) and the PyInstaller bootloader (GPL-2.0 with an explicit exception for programs built with it); none of them restricts the MIT licence of this project.

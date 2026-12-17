@@ -24,18 +24,18 @@ jobs:
         run: |
           ruff check .
           ruff format --check .
-      - name: Typprüfung
+      - name: Type checking
         run: mypy
-      - name: Tests (Coverage muss 100 % betragen)
-        # xvfb-run stellt die Anzeige für die Tests der Oberfläche bereit.
+      - name: Tests (coverage must be 100 %)
+        # xvfb-run provides the display for the window tests.
         run: xvfb-run -a pytest
-      - name: Coverage in die Job-Zusammenfassung schreiben
+      - name: Write coverage to the job summary
         if: ${{ !cancelled() && matrix.python-version == '3.13' }}
         run: |
           echo "## Coverage" >> "$GITHUB_STEP_SUMMARY"
           coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
 
-  mengengeruest:
+  capacity:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -44,12 +44,12 @@ jobs:
           python-version: "3.13"
           cache: pip
       - run: pip install -r requirements-dev.txt
-      - name: Mengengerüst-Tests (Höchstmengen)
+      - name: Capacity tests (maximum quantities)
         run: pytest -m mengengeruest --no-cov --durations=0
 
-  programmdatei:
-    # Prüft bei jedem Push, dass die Programmdatei auf allen drei Systemen baut
-    # und startet; die Release-Dateien baut .github/workflows/release.yml.
+  executable:
+    # Checks on every push that the program builds and starts on all three
+    # systems; the release files are built by .github/workflows/release.yml.
     strategy:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
@@ -62,7 +62,7 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt pyinstaller==6.22.3
       - run: python scripts/build_executable.py
-      - name: Startet die Oberfläche (läuft 15 s ohne Absturz)
+      - name: Window starts (runs 15 s without crashing)
         shell: bash
         run: |
           case "$RUNNER_OS" in
@@ -74,7 +74,7 @@ jobs:
           pid=$!
           sleep 15
           if ! kill -0 "$pid" 2>/dev/null; then
-            wait "$pid"; echo "Programm ist beendet (Exit-Code $?)"; exit 1
+            wait "$pid"; echo "Program exited (exit code $?)"; exit 1
           fi
           kill "$pid" || true
 
@@ -87,7 +87,7 @@ jobs:
           python-version: "3.13"
           cache: pip
       - run: pip install -r requirements-dev.txt
-      - name: SBOM erzeugen (CycloneDX 1.7)
+      - name: Generate SBOM (CycloneDX 1.7)
         run: ./scripts/generate_sbom.sh
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:

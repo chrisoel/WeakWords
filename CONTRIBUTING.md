@@ -1,85 +1,86 @@
-# Mitwirken
+# Contributing
 
-Danke fürs Mitmachen! Diese Seite beschreibt die wiederkehrenden Aufgaben.
-Fragen und Vorschläge gerne als [Issue](https://github.com/chrisoel/WeakWords/issues/new/choose).
+Thanks for contributing! This page describes the recurring tasks.
+Questions and suggestions are welcome as an [issue](https://github.com/chrisoel/WeakWords/issues/new/choose).
 
-## Einrichten
+## Setup
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt
-pre-commit install               # ruff und mypy laufen dann vor jedem Commit
+pre-commit install               # ruff and mypy then run before every commit
 ```
 
-Für die Tests der Oberfläche wird tkinter gebraucht (bei Python von python.org
-enthalten, unter Debian/Ubuntu Paket `python3-tk`). Ohne Bildschirm laufen sie
-mit `xvfb-run -a pytest`.
+The window tests need tkinter (included with Python from python.org; on
+Debian/Ubuntu install `python3-tk`). Without a display, run them with
+`xvfb-run -a pytest`.
 
-## Vor jedem Commit
+## Before every commit
 
 ```bash
-pre-commit run --all-files   # Formatierung, ruff, mypy, YAML/TOML
-pytest                       # 100 % Zeilen- und Zweigabdeckung sind Pflicht
+pre-commit run --all-files   # formatting, ruff, mypy, YAML/TOML
+pytest                       # 100 % line and branch coverage required
 ```
 
-Neue Funktionen brauchen Tests; Code, der nicht getestet werden kann, gibt es
-in diesem Projekt bisher nicht (kein `pragma: no cover` außer für fehlende
-Anzeige in den Tests). Neue Funktionen und Korrekturen gehören in den
-Abschnitt „Unveröffentlicht“ bzw. die nächste Version in `CHANGELOG.md`.
+New features need tests; so far there is no untestable code in this project
+(no `pragma: no cover` except for a missing display in the tests). New
+features and fixes go into the “Unreleased” section or the next version in
+`CHANGELOG.md`.
 
-## Projektaufbau
+The user-facing texts (window, log messages, German report) and the code
+comments are in German; the repository documentation is in English.
 
-| Modul | Aufgabe |
+## Project layout
+
+| Module | Purpose |
 | --- | --- |
-| `weakwords/weak_words_loader.py` | YAML laden und prüfen, `normalize()` |
-| `weakwords/pdf_processor.py` | Suchmuster (Präfixbaum), Treffer zählen und markieren |
-| `weakwords/summary_generator.py` | Zusammenfassung als PDF (Deutsch/Englisch) |
-| `weakwords/processing.py` | mehrere Dateien verarbeiten (gemeinsam für CLI und GUI) |
-| `weakwords/cli.py`, `weakwords/gui.py` | Kommandozeile und Oberfläche |
-| `tests/test_mengengeruest.py` | Höchstmengen (`pytest -m mengengeruest --no-cov`) |
+| `weakwords/weak_words_loader.py` | load and validate the YAML list, `normalize()` |
+| `weakwords/pdf_processor.py` | search pattern (prefix tree), count and highlight matches |
+| `weakwords/summary_generator.py` | summary PDF (German/English) |
+| `weakwords/processing.py` | process several files (shared by CLI and window) |
+| `weakwords/cli.py`, `weakwords/gui.py` | command line and window |
+| `tests/test_mengengeruest.py` | capacity tests (`pytest -m mengengeruest --no-cov`) |
 
-## Weak-Words ergänzen
+## Adding weak words
 
-1. Begriff in `weakwords/weak_words.yaml` in der passenden Sprache und Kategorie
-   eintragen, mit einem Kommentar, der die Rückfrage an den Autor formuliert
-   („Wie oft genau?“). Flektierte Formen und Abkürzungen gehören in `variants`.
-2. Umlaute nur einmal eintragen – „haeufig“ wird für „häufig“ automatisch
-   gefunden.
-3. Eine Schreibweise darf je Sprache nur einmal vorkommen; das Laden bricht
-   sonst mit einer Meldung ab, die beide Einträge nennt.
-4. Kommentare nur mit Zeichen aus Latin-1 (keine typografischen Sonderzeichen
-   außerhalb davon), damit sie in der Zusammenfassung lesbar sind.
-5. `pytest tests/test_weak_words_yaml.py` prüft die Liste; danach Eintrag in
+1. Add the term to `weakwords/weak_words.yaml` in the right language and
+   category, with a comment phrased as the question to the author
+   (“How often exactly?”). Inflected forms and abbreviations go into `variants`.
+2. Enter umlauts only once – “haeufig” is found for “häufig” automatically.
+3. Each spelling may appear only once per language; otherwise loading stops
+   with a message naming both entries.
+4. Use only Latin-1 characters in comments so that they can be shown in the
+   summary.
+5. `pytest tests/test_weak_words_yaml.py` checks the list; then add an entry to
    `CHANGELOG.md`.
 
-## Abhängigkeiten aktualisieren
+## Updating dependencies
 
-- `pyproject.toml` nennt die **erlaubten** Versionen, `requirements.txt` und
-  `requirements-dev.txt` die **getesteten** (gepinnt). Ein Test prüft, dass
-  beide zusammenpassen.
-- Dependabot schlägt monatlich Updates vor. Ändert sich `requirements.txt`, die
-  SBOM neu erzeugen und mit committen:
+- `pyproject.toml` lists the **allowed** versions, `requirements.txt` and
+  `requirements-dev.txt` the **tested** ones (pinned). A test checks that both
+  match.
+- Dependabot proposes updates monthly. When `requirements.txt` changes,
+  regenerate the SBOM and commit it:
 
   ```bash
   ./scripts/generate_sbom.sh
   ```
 
-- Die ruff-Version in `.pre-commit-config.yaml` an `requirements-dev.txt`
-  angleichen.
-- GitHub Actions sind auf feste Commits gepinnt (`@<sha> # vX.Y.Z`);
-  Dependabot aktualisiert Hash und Kommentar gemeinsam. Neue Actions ebenso
-  einbinden.
-- Meldet pip-audit eine Schwachstelle, die betroffene Abhängigkeit sofort
-  aktualisieren und ein neues Release erstellen – die Programmdateien enthalten
-  die alte Version sonst weiter.
+- Keep the ruff version in `.pre-commit-config.yaml` in line with
+  `requirements-dev.txt`.
+- GitHub Actions are pinned to fixed commits (`@<sha> # vX.Y.Z`); Dependabot
+  updates hash and comment together. Add new actions the same way.
+- If pip-audit reports a vulnerability, update the affected dependency right
+  away and publish a new release – otherwise the programs keep shipping the old
+  version.
 
-## Release erstellen
+## Publishing a release
 
-1. Version in `pyproject.toml` erhöhen (die einzige Stelle), Abschnitt in
-   `CHANGELOG.md` ergänzen, SBOM neu erzeugen, nach `main` mergen.
-2. Auf GitHub unter **Releases → Draft a new release** den Tag `v<Version>`
-   auf `main` anlegen und veröffentlichen.
-3. Der Workflow `.github/workflows/release.yml` baut die Programmdateien für
-   Windows, macOS und Linux, das Python-Paket und die SBOM und hängt sie an
-   das Release. Er bricht ab, wenn Tag und Version nicht zusammenpassen.
+1. Increase the version in `pyproject.toml` (the only place), add a section to
+   `CHANGELOG.md`, regenerate the SBOM, merge into `main`.
+2. On GitHub, create and publish the tag `v<version>` on `main` under
+   **Releases → Draft a new release**.
+3. The workflow `.github/workflows/release.yml` builds the programs for
+   Windows, macOS and Linux, the Python package and the SBOM, and attaches them
+   to the release. It stops if tag and version do not match.
