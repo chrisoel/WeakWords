@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "weakwords"
-version = "3.2"
+version = "4.0"
 description = "Findet und markiert schwache Begriffe (Weak-Words) in PDF-Dokumenten."
 readme = "README.md"
 license = "MIT"

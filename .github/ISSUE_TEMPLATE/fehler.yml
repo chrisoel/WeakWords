@@ -21,7 +21,7 @@ body:
     attributes:
       label: Version
       description: Im Fenstertitel oder über `python -m weakwords --version`
-      placeholder: "3.2"
+      placeholder: "4.0"
     validations:
       required: true
   - type: dropdown

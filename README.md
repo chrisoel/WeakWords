@@ -237,6 +237,16 @@ Unter [`sbom/weakwords.cdx.json`](sbom/weakwords.cdx.json) liegt eine Software B
 
 ---
 
+## ☕ Unterstützen
+
+Das Tool ist kostenlos und bleibt es. Wenn es dir geholfen hat und du meine Arbeit
+wertschätzen möchtest: **[buymeacoffee.com/choebs](https://buymeacoffee.com/choebs)**
+
+<a href="https://buymeacoffee.com/choebs"><img src="medien/qr-buymeacoffee.png"
+alt="QR-Code zu buymeacoffee.com/choebs" width="160"></a>
+
+---
+
 ## Lizenz
 
 Dieses Projekt steht ab Version 3.0 unter der [MIT-Lizenz](LICENSE).

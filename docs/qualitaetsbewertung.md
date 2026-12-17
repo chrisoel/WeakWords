@@ -1,6 +1,6 @@
 # Qualitätsbewertung nach ISO/IEC 25010:2023
 
-Stand: Version 3.2 (17.12.2026). Bewertet wird das Werkzeug selbst –
+Stand: Version 4.0 (17.12.2026). Bewertet wird das Werkzeug selbst –
 Kommandozeile, Oberfläche und Programmdateien – anhand nachprüfbarer Belege
 (Tests, Messungen, Konfiguration im Repository). Bei jeder Version, die eines
 der Merkmale berührt, aktualisieren.

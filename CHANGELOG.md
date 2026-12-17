@@ -9,9 +9,18 @@ Diese Datei ist die einzige Änderungshistorie, auch für die Weak-Words-Liste.
 
 ## [Unveröffentlicht]
 
-## [3.2] – 2026-12-17
+## [4.0] – 2026-12-17
+
+### Inkompatibel
+- Doppelte Schreibweisen innerhalb einer Sprache brechen das Laden einer
+  Wortliste ab (vorher still übersprungen) – betrifft eigene YAML-Dateien.
+- `highlight_weak_words_in_pdf` gibt ein `Findings`-Objekt statt eines Tupels
+  zurück; `save_summary_as_pdf` erwartet es.
+- `data/input/testdatei_b.pdf` entfällt, Ergebnisse in `data/output` werden
+  nicht mehr versioniert.
 
 ### Neu
+- Spendenlink und QR-Code (README, „Sponsor“-Knopf auf GitHub).
 - Grafische Oberfläche (`weakwords-gui`) für Anwender ohne Kommandozeile;
   fertige Programmdateien für Windows, macOS und Linux hängen am GitHub-Release.
 - Zusammenfassung auf Deutsch oder Englisch (`--report-language`); ohne Angabe
@@ -41,8 +50,6 @@ Diese Datei ist die einzige Änderungshistorie, auch für die Weak-Words-Liste.
   wird atomar geschrieben.
 
 ### Geändert
-- Doppelte Schreibweisen innerhalb einer Sprache sind jetzt ein Fehler beim
-  Laden (vorher still übersprungen). Zwischen Sprachen bleiben sie erlaubt.
 - Die Version steht nur noch in `pyproject.toml`.
 - Ergebnisse in `data/output` werden nicht mehr versioniert.
 - Typangaben im gesamten Paket, geprüft mit mypy (strict).
@@ -87,7 +94,7 @@ Diese Datei ist die einzige Änderungshistorie, auch für die Weak-Words-Liste.
 
 - Erste Version.
 
-[3.2]: https://github.com/chrisoel/WeakWords/compare/e005ba2...v3.2
+[4.0]: https://github.com/chrisoel/WeakWords/compare/e005ba2...v4.0
 [3.1]: https://github.com/chrisoel/WeakWords/compare/cdd2d79...e005ba2
 [3.0]: https://github.com/chrisoel/WeakWords/compare/v2.0...cdd2d79
 [2.0]: https://github.com/chrisoel/WeakWords/compare/2b75753...v2.0
