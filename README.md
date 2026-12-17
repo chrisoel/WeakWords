@@ -122,8 +122,28 @@ pip install -r requirements-dev.txt
 | Linter | `ruff check .` |
 | Formatierung | `ruff format .` |
 | SBOM neu erzeugen | `./scripts/generate_sbom.sh` |
+| Performance messen | `python scripts/benchmark.py [Seitenzahlen ...]` |
 
 Die Tests prüfen auch die mitgelieferte YAML-Datei (keine doppelten Begriffe, nur darstellbare Zeichen) und ob die SBOM zu `requirements.txt` passt. Dieselben Schritte laufen in GitHub Actions (`.github/workflows/ci.yml`). Die Coverage-Tabelle jedes Laufs steht dort in der Job-Zusammenfassung. Das Coverage-Badge oben ist ein fester Wert: Er gilt, weil `fail_under = 100` in `pyproject.toml` die CI bei geringerer Abdeckung fehlschlagen lässt, und muss angepasst werden, falls diese Schwelle geändert wird.
+
+---
+
+## ⏱️ Performance
+
+Gemessen mit `python scripts/benchmark.py 1 10 50 200 500` (Python 3.13, 4 Kerne, Linux). Die Test-PDFs sind volle A4-Seiten mit rund 670 Wörtern und 190 Treffern je Seite – deutlich dichter als ein typisches Dokument, die Werte sind also eine Obergrenze.
+
+| Seiten | Treffer | Zählen | Markieren | je Seite | Zusammenfassung | Eingabe | Markiert |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 199 | 0,03 s | 0,15 s | 152 ms | 0,11 s | 2 KB | 79 KB |
+| 10 | 1.892 | 0,19 s | 1,59 s | 159 ms | 0,17 s | 19 KB | 411 KB |
+| 50 | 9.368 | 1,15 s | 8,35 s | 167 ms | 0,12 s | 94 KB | 944 KB |
+| 200 | 37.410 | 4,10 s | 34,15 s | 171 ms | 0,12 s | 375 KB | 2.838 KB |
+| 500 | 93.767 | 10,92 s | 84,98 s | 170 ms | 0,16 s | 942 KB | 6.648 KB |
+
+- Die Laufzeit wächst linear mit der Seitenzahl. Das Laden der Liste und der Aufbau des Suchmusters kosten einmalig rund 130 ms.
+- Den Großteil der Markierzeit verbraucht PyMuPDF beim Anlegen der Markierungen; dieser Anteil wächst mit der Zahl der Treffer pro Seite.
+- Gegenüber Version 2.0 ist das Markieren etwa doppelt so schnell (500 Seiten: 185 s → 85 s), und markierte PDFs sind rund 90 % kleiner (200 Seiten: 27 MB → 2,8 MB). Die Ergebnisse sind identisch.
+- `tests/test_performance.py` sichert das ab, ohne Zeiten zu messen: Die Textanalyse läuft einmal pro Seite, gleiche Teiltreffer werden pro Seite nur einmal gesucht, und die Ausgabe wird komprimiert gespeichert.
 
 ---
 
