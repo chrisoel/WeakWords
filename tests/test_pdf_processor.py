@@ -13,6 +13,7 @@ from weakwords.pdf_processor import (
     NO_MATCH,
     InputLimits,
     InputTooLargeError,
+    UnreadablePdfError,
     _document_spellings,
     build_matcher,
     highlight_weak_words_in_pdf,
@@ -126,7 +127,9 @@ def test_matcher_keeps_first_entry_for_duplicate_spelling():
 def test_counts_words_and_categories(make_pdf, weak_words):
     pdf = make_pdf("Das ist oft einfach, usw.", "Oftmals (oft) einfach zu bedienen.")
 
-    category_counts, weak_word_counts = highlight_weak_words_in_pdf(pdf, weak_words)
+    findings = highlight_weak_words_in_pdf(pdf, weak_words)
+
+    category_counts, weak_word_counts = findings.category_counts, findings.weak_word_counts
 
     assert counts_by_term(weak_word_counts) == {
         "Oft": 3,
@@ -218,7 +221,9 @@ def test_empty_word_list_finds_nothing(make_pdf, tmp_path):
     pdf = make_pdf("Das ist oft so.")
     output = tmp_path / "markiert.pdf"
 
-    category_counts, weak_word_counts = highlight_weak_words_in_pdf(pdf, {}, output)
+    findings = highlight_weak_words_in_pdf(pdf, {}, output)
+
+    category_counts, weak_word_counts = findings.category_counts, findings.weak_word_counts
 
     assert not category_counts
     assert not weak_word_counts
@@ -228,8 +233,69 @@ def test_empty_word_list_finds_nothing(make_pdf, tmp_path):
 def test_invalid_pdf_raises(tmp_path, weak_words):
     broken = tmp_path / "kaputt.pdf"
     broken.write_text("kein PDF", encoding="utf-8")
-    with pytest.raises(pdfium.PdfiumError):
+    with pytest.raises(UnreadablePdfError, match="beschädigt oder kein PDF") as error:
         highlight_weak_words_in_pdf(broken, weak_words)
+    assert isinstance(error.value.__cause__, pdfium.PdfiumError)
+
+
+def encrypt(source, target, **options):
+    with pikepdf.open(source) as pdf:
+        pdf.save(target, encryption=pikepdf.Encryption(owner="besitzer", **options))
+    return target
+
+
+def test_password_protected_pdf_gives_clear_message(make_pdf, tmp_path, weak_words):
+    locked = encrypt(make_pdf("Das ist oft so."), tmp_path / "passwort.pdf", user="geheim")
+    with pytest.raises(UnreadablePdfError, match="mit einem Passwort geschützt"):
+        highlight_weak_words_in_pdf(locked, weak_words, tmp_path / "markiert.pdf")
+    assert not (tmp_path / "markiert.pdf").exists()
+
+
+def test_encryption_and_permissions_are_kept(make_pdf, tmp_path, weak_words):
+    protected = encrypt(
+        make_pdf("Das ist oft so."),
+        tmp_path / "geschuetzt.pdf",
+        user="",
+        allow=pikepdf.Permissions(extract=False),
+    )
+    output = tmp_path / "markiert.pdf"
+
+    findings = highlight_weak_words_in_pdf(protected, weak_words, output)
+
+    assert findings.marked
+    assert [annotation.content for annotation in read_annotations(output)] == [
+        "Oft: Wie oft genau?"
+    ]
+    with pikepdf.open(output) as pdf:
+        assert pdf.is_encrypted
+        assert not pdf.allow.extract
+
+
+def test_pdf_that_forbids_comments_is_only_counted(make_pdf, tmp_path, weak_words, caplog):
+    protected = encrypt(
+        make_pdf("Das ist oft so."),
+        tmp_path / "geschuetzt.pdf",
+        user="",
+        allow=pikepdf.Permissions(modify_annotation=False),
+    )
+    output = tmp_path / "markiert.pdf"
+
+    findings = highlight_weak_words_in_pdf(protected, weak_words, output)
+
+    assert findings.total == 1
+    assert not findings.marked
+    assert not output.exists()
+    assert "verbieten Kommentare; es wird nur gezählt" in caplog.text
+
+
+def test_pages_without_text_are_reported(make_pdf, tmp_path, weak_words, caplog):
+    pdf = make_pdf("oft", "", "", "oft", "")
+
+    findings = highlight_weak_words_in_pdf(pdf, weak_words)
+
+    assert findings.page_count == 5
+    assert findings.pages_without_text == [2, 3, 5]
+    assert "3 von 5 Seite(n) ohne Text" in caplog.text
 
 
 def test_limits_reject_too_many_pages(make_pdf, tmp_path, weak_words):

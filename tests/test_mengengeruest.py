@@ -134,7 +134,8 @@ def test_large_document_counts_exactly(large_document, bundled_words):
     assert 0.8 * MAX_ANNOTATIONS < sum(expected.values()) <= MAX_ANNOTATIONS
 
     start = time.perf_counter()
-    category_counts, weak_word_counts = highlight_weak_words_in_pdf(path, bundled_words)
+    findings = highlight_weak_words_in_pdf(path, bundled_words)
+    category_counts, weak_word_counts = findings.category_counts, findings.weak_word_counts
     seconds = time.perf_counter() - start
 
     assert weak_word_counts == expected
@@ -149,7 +150,7 @@ from weakwords.pdf_processor import highlight_weak_words_in_pdf
 from weakwords.weak_words_loader import load_weak_words
 words = load_weak_words(WEAK_WORDS_FILE, list(DEFAULT_LANGUAGES))
 start = time.perf_counter()
-_, counts = highlight_weak_words_in_pdf(sys.argv[1], words, sys.argv[2])
+counts = highlight_weak_words_in_pdf(sys.argv[1], words, sys.argv[2]).weak_word_counts
 print(json.dumps({
     "seconds": time.perf_counter() - start,
     "annotations": sum(counts.values()),
@@ -212,7 +213,7 @@ def test_many_hits_on_one_page(tmp_path, bundled_words):
     write_pdf(path, pages, font_size=4)
     output = tmp_path / "markiert.pdf"
 
-    _, counts = highlight_weak_words_in_pdf(path, bundled_words, output)
+    counts = highlight_weak_words_in_pdf(path, bundled_words, output).weak_word_counts
 
     assert counts == {oft: MAX_HITS_PER_PAGE}
     annotations = read_annotations(output)
@@ -265,7 +266,7 @@ def test_large_word_list(tmp_path, bundled_words):
     assert sum(c for w, c in expected.items() if w.category == "Synthetisch") > 100
 
     start = time.perf_counter()
-    _, counts = highlight_weak_words_in_pdf(path, words)
+    counts = highlight_weak_words_in_pdf(path, words).weak_word_counts
     seconds = time.perf_counter() - start
 
     assert counts == expected

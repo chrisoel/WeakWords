@@ -34,7 +34,9 @@ def test_text_analysis_runs_once_per_page(make_pdf, weak_words, tmp_path, monkey
 
     monkeypatch.setattr(pdfium.PdfPage, "get_textpage", counting_get_textpage)
 
-    _, counts = highlight_weak_words_in_pdf(pdf, weak_words, tmp_path / "markiert.pdf")
+    counts = highlight_weak_words_in_pdf(
+        pdf, weak_words, tmp_path / "markiert.pdf"
+    ).weak_word_counts
 
     assert sum(counts.values()) == PAGES * LINES * MATCHES_PER_LINE
     assert len(calls) == PAGES

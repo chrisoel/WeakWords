@@ -1,7 +1,9 @@
 from pathlib import Path
 
+import pikepdf
 from pdf_helpers import read_annotations, read_text
 
+from weakwords import processing
 from weakwords.pdf_processor import InputLimits
 from weakwords.processing import OutputOptions, find_pdf_files, process_files
 
@@ -92,7 +94,7 @@ def test_process_files_continues_after_error(tmp_path, make_pdf, weak_words, cap
 
     assert result == (1, 1)
     assert progress == [("a.pdf", False), ("b.PDF", True)]
-    assert "Fehler beim Verarbeiten der Datei a.pdf" in caplog.text
+    assert "Datei a.pdf übersprungen: Das PDF kann nicht gelesen werden" in caplog.text
     assert (output_dir / "b_weak_words_marked.pdf").is_file()
 
 
@@ -107,4 +109,59 @@ def test_process_files_skips_files_over_the_limits(tmp_path, make_pdf, weak_word
     assert sorted(path.name for path in (tmp_path / "output").iterdir()) == [
         "klein_weak_words_findings_deutsch.pdf",
         "klein_weak_words_marked.pdf",
+    ]
+
+
+def test_find_pdf_files_ignores_own_results(tmp_path, make_pdf, weak_words):
+    folder = tmp_path / "ordner"
+    folder.mkdir()
+    make_pdf(TEXT, name="ordner/bericht.pdf")
+    options = OutputOptions(folder, ("deutsch",))
+
+    process_files(find_pdf_files(folder), weak_words, options)
+
+    assert len(list(folder.iterdir())) == 3
+    assert [path.name for path in find_pdf_files(folder)] == ["bericht.pdf"]
+
+
+def test_unexpected_error_keeps_old_results_and_leaves_no_partial_file(
+    tmp_path, make_pdf, weak_words, monkeypatch, caplog
+):
+    pdf = make_pdf(TEXT, name="bericht.pdf")
+    output_dir = tmp_path / "output"
+    options = OutputOptions(output_dir, ("deutsch",))
+    process_files([pdf], weak_words, options)
+    old_summary = options.summary_pdf(pdf).read_bytes()
+
+    def broken_summary(*args, **kwargs):
+        Path(args[3]).write_bytes(b"halb geschrieben")
+        raise OSError("Datenträger voll")
+
+    monkeypatch.setattr(processing, "save_summary_as_pdf", broken_summary)
+
+    assert process_files([pdf], weak_words, options) == (0, 1)
+    assert "Fehler beim Verarbeiten der Datei bericht.pdf" in caplog.text
+    assert "Datenträger voll" in caplog.text
+    assert options.summary_pdf(pdf).read_bytes() == old_summary
+    assert sorted(path.suffix for path in output_dir.iterdir()) == [".pdf", ".pdf"]
+
+
+def test_marking_forbidden_writes_only_summary(tmp_path, make_pdf, weak_words):
+    source = make_pdf(TEXT, name="offen.pdf")
+    protected = tmp_path / "geschuetzt.pdf"
+    with pikepdf.open(source) as pdf:
+        pdf.save(
+            protected,
+            encryption=pikepdf.Encryption(
+                owner="o", user="", allow=pikepdf.Permissions(modify_annotation=False)
+            ),
+        )
+    output_dir = tmp_path / "output"
+
+    assert process_files([protected], weak_words, OutputOptions(output_dir, ("deutsch",))) == (
+        1,
+        0,
+    )
+    assert [path.name for path in output_dir.iterdir()] == [
+        "geschuetzt_weak_words_findings_deutsch.pdf"
     ]

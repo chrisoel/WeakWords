@@ -26,6 +26,8 @@ REPORT_TEXTS = {
         "total": "Gefundene Weak-Words insgesamt: {count}",
         "category": "Kategorie: {category} - {count} Vorkommen",
         "comment": "Beschreibung: {comment}",
+        "no_text": "Achtung: {count} von {pages} Seite(n) enthalten keinen Text (z. B. gescannt) "
+        "und wurden nicht geprüft: Seite {numbers}.",
     },
     "english": {
         "title": "Weak words analysis for {name}",
@@ -33,9 +35,22 @@ REPORT_TEXTS = {
         "total": "Weak words found in total: {count}",
         "category": "Category: {category} - occurrences: {count}",
         "comment": "Description: {comment}",
+        "no_text": "Warning: {count} of {pages} page(s) contain no text (e.g. scanned) "
+        "and were not checked: page {numbers}.",
     },
 }
 REPORT_LANGUAGES = tuple(REPORT_TEXTS)
+
+
+def _page_ranges(pages: list[int]) -> str:
+    """Fasst Seitennummern zusammen: [1, 2, 3, 7] -> "1-3, 7"."""
+    ranges: list[list[int]] = []
+    for page in pages:
+        if ranges and page == ranges[-1][1] + 1:
+            ranges[-1][1] = page
+        else:
+            ranges.append([page, page])
+    return ", ".join(str(a) if a == b else f"{a}-{b}" for a, b in ranges)
 
 
 def default_report_language(languages: Iterable[str]) -> str:
@@ -112,16 +127,25 @@ def save_summary_as_pdf(
             f"Unbekannte Berichtssprache '{language}' (möglich: {', '.join(REPORT_LANGUAGES)})."
         )
     texts = REPORT_TEXTS[language]
-    category_counts, weak_word_counts = findings
+    category_counts, weak_word_counts = findings.category_counts, findings.weak_word_counts
     name = Path(input_file).name
 
     canvas = Canvas(str(output_file), pagesize=A4, invariant=True)
     canvas.setTitle(texts["title"].format(name=name))
     writer = _SummaryWriter(canvas)
     writer.write(texts["heading"].format(name=name), fontsize=12, fontname=FONT_BOLD)
-    writer.write(
-        texts["total"].format(count=sum(category_counts.values())), fontsize=9, space_before=6
-    )
+    writer.write(texts["total"].format(count=findings.total), fontsize=9, space_before=6)
+    if findings.pages_without_text:
+        writer.write(
+            texts["no_text"].format(
+                count=len(findings.pages_without_text),
+                pages=findings.page_count,
+                numbers=_page_ranges(findings.pages_without_text),
+            ),
+            fontsize=9,
+            fontname=FONT_BOLD,
+            space_before=6,
+        )
 
     for category, words in weak_words.items():
         category_total = category_counts.get(category, 0)
@@ -139,4 +163,4 @@ def save_summary_as_pdf(
             writer.write(texts["comment"].format(comment=word.comment), indent=20, fontsize=7)
 
     canvas.save()
-    logger.info("Zusammenfassung gespeichert: %s", output_file)
+    logger.debug("Zusammenfassung geschrieben: %s", output_file)

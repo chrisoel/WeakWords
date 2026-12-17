@@ -5,7 +5,6 @@ pikepdf (qpdf).
 """
 
 import re
-from collections import Counter
 from collections.abc import Iterable, Sequence
 from contextlib import nullcontext
 from pathlib import Path
@@ -42,8 +41,30 @@ class InputLimits(NamedTuple):
 DEFAULT_LIMITS = InputLimits()
 
 
-class InputTooLargeError(ValueError):
+class PdfInputError(ValueError):
+    """Das PDF kann nicht verarbeitet werden; die Meldung nennt den Grund."""
+
+
+class InputTooLargeError(PdfInputError):
     """Das PDF überschreitet eine der ``InputLimits``."""
+
+
+class UnreadablePdfError(PdfInputError):
+    """Das PDF ist beschädigt, kein PDF oder mit einem Passwort geschützt."""
+
+
+def _open_document(input_file: str | Path) -> pdfium.PdfDocument:
+    try:
+        return pdfium.PdfDocument(input_file)
+    except pdfium.PdfiumError as error:
+        if getattr(error, "err_code", None) == pdfium.raw.FPDF_ERR_PASSWORD:
+            raise UnreadablePdfError(
+                "Das PDF ist mit einem Passwort geschützt; bitte eine ungeschützte Fassung "
+                "verwenden."
+            ) from error
+        raise UnreadablePdfError(
+            f"Das PDF kann nicht gelesen werden (beschädigt oder kein PDF): {error}"
+        ) from error
 
 
 def _check_size(input_file: str | Path, limits: InputLimits) -> None:
@@ -232,13 +253,26 @@ class _HighlightWriter:
             page.Annots = Array()
         page.Annots.append(self.pdf.make_indirect(annotation))
 
-    def save(self, output_file: str | Path) -> None:
+    def save(self, output_file: str | Path, *, keep_encryption: bool = False) -> None:
         # Objekt-Streams und Kompression halten die Datei bei vielen Treffern klein.
         self.pdf.save(
             output_file,
             object_stream_mode=pikepdf.ObjectStreamMode.generate,
             compress_streams=True,
+            encryption=keep_encryption,  # True: Verschlüsselung des Originals übernehmen
         )
+
+
+def _marking_allowed(pdf: pikepdf.Pdf, input_file: str | Path) -> bool:
+    """Respektiert die Rechte des Dokuments: verbietet es Kommentare, wird nur gezählt."""
+    if pdf.allow.modify_annotation:
+        return True
+    logger.warning(
+        "%s: Die Rechte des Dokuments verbieten Kommentare; es wird nur gezählt, "
+        "kein markiertes PDF erzeugt.",
+        Path(input_file).name,
+    )
+    return False
 
 
 def highlight_weak_words_in_pdf(
@@ -250,28 +284,33 @@ def highlight_weak_words_in_pdf(
     """Zählt die Weak-Words in einem PDF und markiert sie optional.
 
     Ist ``output_file`` angegeben, werden die Fundstellen hervorgehoben, mit dem
-    Kommentar des Begriffs versehen und das Ergebnis dort gespeichert.
+    Kommentar des Begriffs versehen und das Ergebnis dort gespeichert, sofern
+    die Rechte des Dokuments Kommentare erlauben. Eine Verschlüsselung des
+    Originals (samt Rechten) bleibt im markierten PDF erhalten.
 
-    Gibt die ``Findings`` zurück: die Treffer je Kategorie und je ``WeakWord``.
-    Überschreitet das PDF die ``limits``, wird ``InputTooLargeError`` ausgelöst,
-    bevor etwas geschrieben wird.
+    Gibt die ``Findings`` zurück. Ein PDF, das nicht verarbeitet werden kann
+    (zu groß, beschädigt, Passwort), löst ``PdfInputError`` aus, bevor etwas
+    geschrieben wird.
     """
     logger.debug("Verarbeite PDF: %s", input_file)
     _check_size(input_file, limits)
     regex, lookup = build_matcher(weak_words)
-    findings = Findings(Counter(), Counter())
-
-    document = pdfium.PdfDocument(input_file)
+    document = _open_document(input_file)
+    findings = Findings(page_count=len(document))
     try:
-        _check_pages(len(document), limits)
+        _check_pages(findings.page_count, limits)
         with pikepdf.open(input_file) if output_file is not None else nullcontext() as pdf:
-            writer = _HighlightWriter(pdf) if pdf is not None else None
-            for page_index in range(len(document)):
+            allowed = pdf is not None and _marking_allowed(pdf, input_file)
+            writer = _HighlightWriter(pdf) if pdf is not None and allowed else None
+            for page_index in range(findings.page_count):
                 page = document[page_index]
                 textpage = page.get_textpage()
                 # Der Seitentext entspricht Zeichen für Zeichen den Indizes der
                 # Textanalyse; Treffer lassen sich daher direkt verorten.
-                for match in regex.finditer(textpage.get_text_range()):
+                text = textpage.get_text_range()
+                if not text.strip():
+                    findings.pages_without_text.append(page_index + 1)
+                for match in regex.finditer(text):
                     word = lookup[normalize(match.group(0))]
                     findings.weak_word_counts[word] += 1
                     findings.category_counts[word.category] += 1
@@ -281,9 +320,17 @@ def highlight_weak_words_in_pdf(
                 textpage.close()
                 page.close()
             if writer is not None and output_file is not None:
-                writer.save(output_file)
-                logger.info("Weak-Words wurden markiert: %s", output_file)
+                writer.save(output_file, keep_encryption=writer.pdf.is_encrypted)
+                findings.marked = True
+                logger.debug("Markiertes PDF geschrieben: %s", output_file)
     finally:
         document.close()
 
+    if findings.pages_without_text:
+        logger.warning(
+            "%s: %d von %d Seite(n) ohne Text (z. B. gescannt); dort wurde nichts geprüft.",
+            Path(input_file).name,
+            len(findings.pages_without_text),
+            findings.page_count,
+        )
     return findings

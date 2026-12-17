@@ -11,11 +11,11 @@ from weakwords.config import logger
 from weakwords.pdf_processor import (
     DEFAULT_LIMITS,
     InputLimits,
-    InputTooLargeError,
+    PdfInputError,
     highlight_weak_words_in_pdf,
 )
 from weakwords.summary_generator import default_report_language, save_summary_as_pdf
-from weakwords.weak_words_loader import WeakWords
+from weakwords.weak_words_loader import Findings, WeakWords
 
 # Wird nach jeder Datei aufgerufen: (erledigt, gesamt, Datei, erfolgreich)
 ProgressCallback = Callable[[int, int, Path, bool], None]
@@ -43,11 +43,62 @@ class OutputOptions:
         return self.output_folder / f"{pdf_file.stem}_weak_words_findings_{suffix}.pdf"
 
 
+# Namensteile der eigenen Ergebnisdateien; sie werden nie erneut analysiert,
+# auch wenn Ein- und Ausgabeordner derselbe sind.
+OUTPUT_MARKERS = ("_weak_words_marked", "_weak_words_findings_")
+
+
 def find_pdf_files(folder: Path) -> list[Path]:
-    """Alle PDF-Dateien eines Ordners (ohne Unterordner), nach Namen sortiert."""
+    """Alle PDF-Dateien eines Ordners (ohne Unterordner und ohne eigene
+    Ergebnisdateien), nach Namen sortiert."""
     return sorted(
-        path for path in Path(folder).iterdir() if path.is_file() and path.suffix.lower() == ".pdf"
+        path
+        for path in Path(folder).iterdir()
+        if path.is_file()
+        and path.suffix.lower() == ".pdf"
+        and not any(marker in path.stem for marker in OUTPUT_MARKERS)
     )
+
+
+def _write_atomically(target: Path, write: Callable[[Path], None]) -> None:
+    """Schreibt erst in eine Hilfsdatei und ersetzt dann das Ziel in einem Schritt.
+
+    Bricht das Schreiben ab (Fehler, Programm beendet), bleibt keine halbe
+    Ergebnisdatei zurück und eine ältere bleibt unverändert.
+    """
+    partial = target.with_name(target.name + ".part")
+    try:
+        write(partial)
+        if partial.exists():  # nichts geschrieben, z. B. wenn Markieren verboten ist
+            partial.replace(target)
+    finally:
+        partial.unlink(missing_ok=True)
+
+
+def _analyse_file(pdf_file: Path, weak_words: WeakWords, options: OutputOptions) -> None:
+    """Zählt, markiert (optional) und fasst eine Datei zusammen."""
+    results: list[Findings] = []
+
+    def analyse(marked_pdf: Path | None) -> None:
+        results.append(
+            highlight_weak_words_in_pdf(pdf_file, weak_words, marked_pdf, options.limits)
+        )
+
+    if options.apply_marking:
+        _write_atomically(options.marked_pdf(pdf_file), analyse)
+    else:
+        analyse(None)
+    (findings,) = results
+    if findings.marked:
+        logger.info("Weak-Words wurden markiert: %s", options.marked_pdf(pdf_file))
+
+    _write_atomically(
+        options.summary_pdf(pdf_file),
+        lambda path: save_summary_as_pdf(
+            pdf_file, weak_words, findings, path, language=options.summary_language
+        ),
+    )
+    logger.info("Zusammenfassung gespeichert: %s", options.summary_pdf(pdf_file))
 
 
 def process_files(
@@ -69,21 +120,9 @@ def process_files(
     for pdf_file in pdf_files:
         logger.info("Verarbeite Datei: %s", pdf_file.name)
         try:
-            findings = highlight_weak_words_in_pdf(
-                pdf_file,
-                weak_words,
-                options.marked_pdf(pdf_file) if options.apply_marking else None,
-                options.limits,
-            )
-            save_summary_as_pdf(
-                pdf_file,
-                weak_words,
-                findings,
-                options.summary_pdf(pdf_file),
-                language=options.summary_language,
-            )
+            _analyse_file(pdf_file, weak_words, options)
             succeeded = True
-        except InputTooLargeError as error:
+        except PdfInputError as error:
             logger.error("Datei %s übersprungen: %s", pdf_file.name, error)
             succeeded = False
         except Exception:

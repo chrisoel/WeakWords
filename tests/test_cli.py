@@ -89,7 +89,7 @@ def test_main_continues_after_failed_file(input_dir, tmp_path, capsys):
 
     assert cli.main(["-i", str(input_dir), "-o", str(output_dir)]) == 1
     log = capsys.readouterr().err
-    assert "Fehler beim Verarbeiten der Datei a.pdf" in log
+    assert "Datei a.pdf übersprungen: Das PDF kann nicht gelesen werden" in log
     assert "Fertig: 1 Datei(en) verarbeitet, 1 fehlgeschlagen." in log
     assert (output_dir / "b_weak_words_marked.pdf").is_file()
 

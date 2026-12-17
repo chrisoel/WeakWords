@@ -148,3 +148,21 @@ def test_summary_rejects_unknown_language(tmp_path, weak_words):
 def test_default_report_language(languages, expected):
     assert default_report_language(languages) == expected
     assert expected in REPORT_LANGUAGES
+
+
+@pytest.mark.parametrize(
+    ("language", "expected"),
+    [
+        ("deutsch", "Achtung: 4 von 9 Seite(n) enthalten keinen Text"),
+        ("english", "Warning: 4 of 9 page(s) contain no text"),
+    ],
+)
+def test_summary_warns_about_pages_without_text(tmp_path, weak_words, language, expected):
+    output = tmp_path / "zusammenfassung.pdf"
+    findings = Findings(page_count=9, pages_without_text=[1, 2, 3, 7])
+
+    save_summary_as_pdf("scan.pdf", weak_words, findings, output, language=language)
+
+    text = " ".join(read_pages(output))
+    assert expected in text
+    assert "1-3, 7." in text

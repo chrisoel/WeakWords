@@ -19,9 +19,8 @@ werden sie beim Begriff der zuerst gewählten Sprache.
 
 from collections import Counter
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
-from typing import NamedTuple
 
 import yaml
 
@@ -46,11 +45,20 @@ class WeakWord:
 WeakWords = dict[str, list[WeakWord]]
 
 
-class Findings(NamedTuple):
-    """Ergebnis einer Analyse: Treffer je Kategorie und je ``WeakWord``."""
+@dataclass
+class Findings:
+    """Ergebnis der Analyse eines Dokuments."""
 
-    category_counts: Counter[str]
-    weak_word_counts: Counter[WeakWord]
+    category_counts: Counter[str] = field(default_factory=Counter)
+    weak_word_counts: Counter[WeakWord] = field(default_factory=Counter)
+    page_count: int = 0
+    # Seitennummern (ab 1) ohne Text, z. B. gescannt: dort wurde nichts geprüft.
+    pages_without_text: list[int] = field(default_factory=list)
+    marked: bool = False  # True, wenn ein markiertes PDF geschrieben wurde
+
+    @property
+    def total(self) -> int:
+        return sum(self.category_counts.values())
 
 
 # Ersatzschreibungen für Umlaute und "ß", wie sie ohne deutsche Tastatur üblich sind.

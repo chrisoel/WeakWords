@@ -99,6 +99,19 @@ Der Exit-Code ist `0`, wenn alle Dateien verarbeitet wurden, sonst `1`.
 
 ---
 
+## ⚠️ Grenzen der Analyse
+
+Das Werkzeug ist ein Hilfsmittel für die Durchsicht, kein Nachweis, dass ein Dokument frei von vagen Formulierungen ist:
+
+- Es findet nur Begriffe aus der Liste – vage Aussagen in anderen Worten bleiben unentdeckt.
+- **Am Zeilenende getrennte Wörter** („ein-“ / „fach“) werden derzeit nicht erkannt.
+- **Seiten ohne Text** (z. B. gescannt) werden nicht geprüft; die Zusammenfassung und das Protokoll warnen dann ausdrücklich.
+- Passwortgeschützte oder beschädigte PDFs werden übersprungen und gemeldet. Verbieten die Rechte eines Dokuments Kommentare, wird nur gezählt.
+
+Eine Bewertung nach den Qualitätsmerkmalen der ISO/IEC 25010 steht in [docs/qualitaetsbewertung.md](docs/qualitaetsbewertung.md).
+
+---
+
 ## 🗂️ Weak-Words anpassen
 
 Die Begriffe stehen in [`weakwords/weak_words.yaml`](weakwords/weak_words.yaml):

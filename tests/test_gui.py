@@ -305,3 +305,20 @@ def test_limits_skip_large_files(app, pdfs, make_pdf, tmp_path):
 
     assert app.status.get() == "Fertig: 2 Datei(en) verarbeitet, 1 fehlgeschlagen."
     assert "Datei gross.pdf übersprungen" in app.log.get("1.0", tk.END)
+
+
+def test_keyboard_shortcuts(app, monkeypatch):
+    calls = []
+    for name in ("choose_files", "choose_folder", "start"):
+        monkeypatch.setattr(app, name, lambda name=name: calls.append(name))
+    app._bind_shortcuts()  # mit den ersetzten Methoden neu binden
+    app.root.deiconify()
+    app.root.focus_force()
+    app.root.update()
+
+    for sequence in ("<Control-o>", "<Control-O>", "<Control-Return>"):
+        app.root.event_generate(sequence, when="tail")
+    app.root.update()
+
+    assert calls == ["choose_files", "choose_folder", "start"]
+    assert "Strg+O" in app.status.get()

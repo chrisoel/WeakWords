@@ -22,8 +22,23 @@ Diese Datei ist die einzige Änderungshistorie, auch für die Weak-Words-Liste.
 - Sicherheit: wöchentliche Prüfung auf bekannte Schwachstellen (pip-audit),
   Code-Analyse mit CodeQL, `SECURITY.md`; Releases mit `SHA256SUMS` und
   GitHub-Herkunftsnachweis; GitHub Actions auf feste Commits gepinnt.
+- Tastenkürzel in der Oberfläche (Strg+O, Strg+Umschalt+O, Strg+Enter).
+- Qualitätsbewertung nach ISO/IEC 25010 (`docs/qualitaetsbewertung.md`).
 - Englisches Beispieldokument `data/input/testdatei_englisch.pdf` (ersetzt die
   inhaltsgleiche Kopie `testdatei_b.pdf`).
+
+### Behoben
+- Seiten ohne Text (z. B. gescannt) ergaben stillschweigend 0 Treffer; jetzt
+  warnen Protokoll und Zusammenfassung und nennen die Seiten.
+- Passwortgeschützte PDFs brachen mit einem technischen Fehler ab; jetzt
+  klare Meldung.
+- Bei PDFs mit Rechte-Einschränkung wurde der Schutz entfernt und trotz
+  Verbot markiert; jetzt bleiben Verschlüsselung und Rechte erhalten, und
+  verbietet das Dokument Kommentare, wird nur gezählt.
+- Lagen Ergebnisse im Eingabeordner, wurden sie beim nächsten Lauf erneut
+  analysiert; eigene Ergebnisdateien werden jetzt übersprungen.
+- Ein Abbruch beim Schreiben konnte halbe Ergebnisdateien hinterlassen; jetzt
+  wird atomar geschrieben.
 
 ### Geändert
 - Doppelte Schreibweisen innerhalb einer Sprache sind jetzt ein Fehler beim

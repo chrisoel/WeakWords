@@ -13,6 +13,8 @@ import subprocess
 import sys
 import threading
 import tkinter as tk
+from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 from tkinter import filedialog, messagebox, scrolledtext, ttk
 from typing import cast
@@ -51,6 +53,10 @@ def open_folder(path: Path) -> None:
         subprocess.run([command, str(path.resolve())], check=False)
 
 
+def _ignore_event(command: Callable[[], None], _event: object) -> None:
+    command()
+
+
 def _rank(language: str) -> int:
     return DEFAULT_LANGUAGES.index(language) if language in DEFAULT_LANGUAGES else 0
 
@@ -78,10 +84,14 @@ class WeakWordsApp:
         self.apply_marking = tk.BooleanVar(value=True)
         self.max_pages = tk.StringVar(value=str(DEFAULT_LIMITS.max_pages))
         self.max_megabytes = tk.StringVar(value=str(DEFAULT_LIMITS.max_megabytes))
-        self.status = tk.StringVar(value="PDF-Dateien hinzufügen und Analyse starten.")
+        self.status = tk.StringVar(
+            value="PDF-Dateien hinzufügen (Strg+O, Ordner: Strg+Umschalt+O) und "
+            "Analyse starten (Strg+Enter)."
+        )
         self.language_vars: dict[str, tk.BooleanVar] = {}
 
         self._build()
+        self._bind_shortcuts()
         self._load_languages()
         self.root.after(POLL_MILLISECONDS, self.poll)
 
@@ -162,6 +172,16 @@ class WeakWordsApp:
         )
         self.log = scrolledtext.ScrolledText(frame, height=8, state=tk.DISABLED, wrap=tk.WORD)
         self.log.grid(row=8, column=0, columnspan=3, sticky="nsew")
+
+    def _bind_shortcuts(self) -> None:
+        """Tastenkürzel für die häufigsten Schritte; Tab wechselt zwischen den Feldern."""
+        shortcuts: dict[str, Callable[[], None]] = {
+            "<Control-o>": self.choose_files,
+            "<Control-O>": self.choose_folder,  # Strg+Umschalt+O
+            "<Control-Return>": self.start,
+        }
+        for sequence, command in shortcuts.items():
+            self.root.bind(sequence, partial(_ignore_event, command))
 
     def _load_languages(self) -> None:
         """Zeigt die Sprachen der gewählten Weak-Words-Liste zur Auswahl an."""
